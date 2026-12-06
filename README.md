@@ -188,6 +188,7 @@ After editing, run `ollama create qwen3.5-9b -f model/Modelfile` again (or choos
 
 ```
 ├── install.sh / uninstall.sh   one-step setup and removal
+├── LICENSE                     MIT
 ├── dashboard/                  the web app: server.py (standard library only) + index.html
 ├── model/Modelfile             model recipe (which model, how much chat memory)
 ├── launchagent/                auto-start at login (template)
@@ -216,6 +217,11 @@ After editing, run `ollama create qwen3.5-9b -f model/Modelfile` again (or choos
 ```bash
 ./uninstall.sh      # removes auto-start; prints how to remove the model and data
 ```
+
+## License
+
+The code and guides in this repo are under the [MIT License](LICENSE): use, change and share them freely.
+The Qwen 3.5 model isn't included here; Ollama downloads it from Hugging Face, and it has its own licence (Apache 2.0).
 
 ## Credits
 
