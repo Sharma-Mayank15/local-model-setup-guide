@@ -1,0 +1,13 @@
+{
+  "folders": [
+    { "name": "Qwen (Desktop)", "path": "." }
+  ],
+  "settings": {
+    "files.exclude": { "**/.password": true, "**/__pycache__": true },
+    "search.exclude": { "dashboard/data/**": true },
+    "workbench.startupEditor": "readme",
+    "continue.enableTabAutocomplete": true,
+    "continue.telemetryEnabled": false
+  },
+  "extensions": { "recommendations": ["continue.continue", "ms-python.python"] }
+}

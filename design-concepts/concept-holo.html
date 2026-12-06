@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Qwen · Holo concept</title>
+<style>
+:root{--c:#5fe1ff;--c2:#2aa8ff;--warm:#ffb648;--bad:#ff5468;--ok:#4dffb0;--txt:#d9f6ff;--dim:#7fa9ba;--faint:#3f6475;--line:rgba(95,225,255,.16);--glass:rgba(8,26,40,.42)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#02060b;color:var(--txt);font:14px/1.55 -apple-system,"SF Pro Display","Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(1200px 700px at 50% -10%,rgba(42,168,255,.20),transparent 60%),radial-gradient(800px 500px at 100% 110%,rgba(95,225,255,.08),transparent 60%),#02060b}
+.bg:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(95,225,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(95,225,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%);mask:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 75%)}
+.scan{position:fixed;left:0;right:0;height:140px;top:-140px;z-index:1;pointer-events:none;background:linear-gradient(transparent,rgba(95,225,255,.05),transparent);animation:scan 7s linear infinite}
+@keyframes scan{to{top:100%}}
+.app{position:relative;z-index:2;display:grid;grid-template-columns:76px 1fr 330px;height:100%}
+.lab{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 40px rgba(42,168,255,.05),0 10px 40px rgba(0,0,0,.35);position:relative}
+.glass:before,.glass:after{content:"";position:absolute;width:14px;height:14px;border:1.5px solid var(--c);opacity:.7}
+.glass:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:14px}
+.glass:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:14px}
+/* rail */
+.rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 0;border-right:1px solid var(--line);background:rgba(2,10,18,.5)}
+.logo{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--c);color:var(--c);font-weight:700;box-shadow:0 0 18px rgba(95,225,255,.35),inset 0 0 12px rgba(95,225,255,.25);margin-bottom:14px}
+.nb{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:var(--faint);border:1px solid transparent;cursor:pointer;transition:.2s}
+.nb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
+.nb:hover{color:var(--txt)}
+.nb.on{color:var(--c);border-color:var(--line);background:rgba(95,225,255,.07);box-shadow:0 0 16px rgba(95,225,255,.15)}
+.rail .sp{flex:1}
+/* main */
+main{display:flex;flex-direction:column;min-width:0;height:100%}
+.top{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line)}
+.top h1{font-size:15px;font-weight:600;letter-spacing:.04em}
+.pill{display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.top .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ctx{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+.ctxbar{width:120px;height:4px;border-radius:4px;background:rgba(95,225,255,.12);overflow:hidden}
+.ctxbar i{display:block;height:100%;width:14%;background:linear-gradient(90deg,var(--c2),var(--c));box-shadow:0 0 10px var(--c)}
+.feed{flex:1;overflow:auto;padding:26px 28px 10px}
+.wrap{max-width:780px;margin:0 auto}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 26px}
+.core{width:230px;height:230px;position:relative}
+.core svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.spin{transform-origin:50% 50%;animation:rot 24s linear infinite}
+.spin.r2{animation-duration:14s;animation-direction:reverse}
+.spin.r3{animation-duration:40s}
+@keyframes rot{to{transform:rotate(360deg)}}
+.corec{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.corec b{display:block;font-size:40px;font-weight:300;letter-spacing:-.02em;color:#fff;text-shadow:0 0 22px rgba(95,225,255,.7)}
+.hero h2{font-size:24px;font-weight:300;letter-spacing:.02em;margin-top:18px}
+.hero h2 span{color:var(--c);font-weight:500}
+.hero p{color:var(--dim);margin-top:4px;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.chip{padding:8px 14px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--txt);background:rgba(95,225,255,.04);cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--c);box-shadow:0 0 14px rgba(95,225,255,.2)}
+.msg{margin:18px 0;display:flex}
+.msg.u{justify-content:flex-end}
+.msg.u .b{max-width:72%;padding:11px 16px;border-radius:14px 14px 4px 14px;border:1px solid rgba(95,225,255,.35);background:linear-gradient(135deg,rgba(42,168,255,.18),rgba(95,225,255,.06));box-shadow:0 0 22px rgba(42,168,255,.12)}
+.msg.a{gap:14px}
+.av{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--c);display:grid;place-items:center;box-shadow:0 0 14px rgba(95,225,255,.4)}
+.av i{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.msg.a .b{flex:1;padding:2px 0 0 16px;border-left:1px solid;border-image:linear-gradient(var(--c),transparent) 1}
+.msg.a .b p{margin-bottom:10px;color:#cfeaf4}
+.msg.a code{font-family:"SF Mono",Menlo,monospace;font-size:12.5px;color:var(--c);background:rgba(95,225,255,.08);padding:1px 6px;border-radius:5px}
+pre{font:12.5px/1.6 "SF Mono",Menlo,monospace;background:rgba(0,8,14,.7);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:#bfe9f7;margin:6px 0 12px;overflow:auto}
+pre .k{color:var(--warm)}pre .f{color:var(--c)}pre .s{color:var(--ok)}
+.meta{display:flex;gap:14px;font-size:11px;color:var(--faint);letter-spacing:.06em}
+.meta b{color:var(--dim);font-weight:500}
+.composer{padding:12px 28px 22px}
+.cbox{max-width:780px;margin:0 auto;display:flex;align-items:flex-end;gap:10px;padding:10px 10px 10px 18px}
+.cbox textarea{flex:1;background:none;border:0;outline:0;resize:none;color:var(--txt);font:inherit;font-size:15px;padding:8px 0;height:40px}
+.cbox textarea::placeholder{color:var(--faint)}
+.tog{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding:0 10px;height:40px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.tog i{width:24px;height:13px;border-radius:9px;background:rgba(95,225,255,.15);position:relative}
+.tog i:after{content:"";position:absolute;left:2px;top:2px;width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.send{width:42px;height:42px;border-radius:12px;border:0;cursor:pointer;background:linear-gradient(135deg,var(--c2),var(--c));color:#012;display:grid;place-items:center;box-shadow:0 0 22px rgba(95,225,255,.45)}
+.send svg{width:18px;height:18px;stroke:#012;fill:none;stroke-width:2.2}
+.foot{text-align:center;font-size:11px;color:var(--faint);margin-top:8px;letter-spacing:.08em}
+/* right panel */
+aside{border-left:1px solid var(--line);padding:18px;overflow:auto;display:flex;flex-direction:column;gap:14px;background:rgba(2,10,18,.35)}
+.card{padding:16px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.hd .mono{font-size:11px;color:var(--faint)}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.g svg{width:100%;height:auto}
+.g .v{font-size:17px;font-weight:300;margin-top:-26px;color:#fff}
+.g .l{font-size:10px;letter-spacing:.18em;color:var(--dim);margin-top:6px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(95,225,255,.07);font-size:12.5px}
+.row:last-child{border:0}
+.row span:first-child{color:var(--dim)}
+.spark{height:56px;width:100%}
+.big{font-size:30px;font-weight:200;color:#fff;letter-spacing:-.02em}
+.big small{font-size:12px;color:var(--dim);margin-left:4px;letter-spacing:.1em}
+.bars{display:flex;align-items:flex-end;gap:4px;height:46px;margin-top:8px}
+.bars i{flex:1;background:linear-gradient(var(--c),rgba(42,168,255,.15));border-radius:2px 2px 0 0;box-shadow:0 0 8px rgba(95,225,255,.25)}
+.mob-nav,.mob-top{display:none}
+@media (max-width:1180px){.app{grid-template-columns:76px 1fr}aside{display:none}}
+@media (max-width:760px){
+ body{overflow:auto}
+ .app{display:block;height:auto;min-height:100%;padding-bottom:84px}
+ .rail,.top{display:none}
+ .mob-top{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;z-index:5;background:rgba(2,8,14,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+ .mob-top .logo{width:32px;height:32px;margin:0;border-radius:9px;font-size:13px}
+ .mob-top .t{font-weight:600;letter-spacing:.04em}
+ .mob-top .pill{margin-left:auto;padding:4px 10px;font-size:10px}
+ main{height:auto}
+ .feed{padding:16px 16px 4px;overflow:visible}
+ .core{width:170px;height:170px}.corec b{font-size:30px}
+ .hero h2{font-size:20px}
+ .msg.u .b{max-width:86%}
+ .composer{position:sticky;bottom:72px;padding:8px 12px 10px;background:linear-gradient(transparent,#02060b 40%)}
+ .tog span{display:none}
+ .mob-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:6;justify-content:space-around;padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:rgba(2,8,14,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+ .mob-nav .nb{width:auto;height:auto;padding:6px 12px;display:flex;flex-direction:column;gap:3px;font-size:10px;letter-spacing:.08em}
+ .mob-nav .nb.on{background:none;box-shadow:none;border-color:transparent;text-shadow:0 0 10px var(--c)}
+ .mstats{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+}
+.mstats{display:none}
+.ms{padding:10px 8px;text-align:center}
+.ms b{display:block;font-size:18px;font-weight:300;color:#fff}
+.ms span{font-size:9.5px;letter-spacing:.16em;color:var(--dim)}
+</style></head>
+<body>
+<div class="bg"></div><div class="scan"></div>
+<div class="app">
+ <nav class="rail">
+  <div class="logo">Q</div>
+  <div class="nb on" title="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg></div>
+  <div class="nb" title="Chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+  <div class="nb" title="Analytics"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></div>
+  <div class="nb" title="System"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></div>
+  <div class="sp"></div>
+  <div class="nb" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></div>
+ </nav>
+
+ <main>
+  <div class="mob-top"><div class="logo">Q</div><div class="t">QWEN</div><div class="pill"><span class="dot"></span>Online</div></div>
+  <div class="top">
+   <h1>New session</h1>
+   <div class="pill"><span class="dot"></span>All systems nominal</div>
+   <div class="r"><div class="ctx">Memory <div class="ctxbar"><i></i></div><span class="mono">14.1k left</span></div></div>
+  </div>
+  <div class="feed"><div class="wrap">
+   <div class="hero">
+    <div class="core">
+     <svg viewBox="0 0 230 230">
+      <defs><filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+       <radialGradient id="rg"><stop offset="0" stop-color="#5fe1ff" stop-opacity=".35"/><stop offset="1" stop-color="#5fe1ff" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="115" cy="115" r="70" fill="url(#rg)"/>
+      <g class="spin r3"><circle cx="115" cy="115" r="110" fill="none" stroke="#5fe1ff" stroke-opacity=".15" stroke-dasharray="1 5" stroke-width="6"/></g>
+      <g class="spin"><circle cx="115" cy="115" r="98" fill="none" stroke="#5fe1ff" stroke-opacity=".5" stroke-width="1.2" stroke-dasharray="120 40 20 40" filter="url(#gl)"/></g>
+      <circle cx="115" cy="115" r="86" fill="none" stroke="#5fe1ff" stroke-opacity=".12" stroke-width="8"/>
+      <circle cx="115" cy="115" r="86" fill="none" stroke="#5fe1ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="518 540" transform="rotate(-90 115 115)" filter="url(#gl)" opacity=".9"/>
+      <g class="spin r2"><circle cx="115" cy="115" r="72" fill="none" stroke="#ffb648" stroke-opacity=".7" stroke-width="1" stroke-dasharray="4 10 30 10" /></g>
+      <circle cx="115" cy="115" r="60" fill="none" stroke="#5fe1ff" stroke-opacity=".25"/>
+     </svg>
+     <div class="corec"><div><b class="mono">96<small style="font-size:16px">%</small></b><div class="lab">GPU ready</div></div></div>
+    </div>
+    <h2>Good evening. <span>What are we building?</span></h2>
+    <p>Qwen 3.5 · 9B running on your Mac · private and offline</p>
+    <div class="mstats"><div class="glass ms"><b class="mono">23.9</b><span>TOK/S</span></div><div class="glass ms"><b class="mono">11.2G</b><span>MEMORY</span></div><div class="glass ms"><b class="mono">41°</b><span>THERMAL</span></div></div>
+    <div class="chips"><div class="chip">Explain simply</div><div class="chip">Write an email</div><div class="chip">Help with code</div><div class="chip">Plan something</div></div>
+   </div>
+
+   <div class="msg u"><div class="b">Write a Python function that removes duplicates from a list but keeps the order</div></div>
+   <div class="msg a"><div class="av"><i></i></div><div class="b">
+    <p>Here's a clean way. A <code>dict</code> keeps insertion order, so it drops repeats without shuffling anything:</p>
+<pre><span class="k">def</span> <span class="f">unique</span>(items):
+    <span class="k">return</span> list(dict.fromkeys(items))
+
+unique([<span class="s">3</span>, <span class="s">1</span>, <span class="s">3</span>, <span class="s">2</span>, <span class="s">1</span>])  <span style="color:#3f6475"># [3, 1, 2]</span></pre>
+    <div class="meta mono"><span><b>561</b> tokens</span><span><b>22.2</b> tok/s</span><span>first word <b>0.4s</b></span></div>
+   </div></div>
+  </div></div>
+  <div class="composer">
+   <div class="cbox glass"><textarea placeholder="Ask Qwen anything…"></textarea><div class="tog"><i></i><span>Think</span></div><button class="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+   <div class="foot">ENCRYPTED LINK · RUNS ON YOUR MAC</div>
+  </div>
+ </main>
+
+ <aside>
+  <div class="glass card">
+   <div class="hd"><span class="lab">System</span><span class="mono">LIVE</span></div>
+   <div class="gauges">
+    <div class="g"><svg viewBox="0 0 100 60"><path d="M10 55a40 40 0 0 1 80 0" fill="none" stroke="rgba(95,225,255,.12)" stroke-width="6" stroke-linecap="round"/><path d="M10 55a40 40 0 0 1 80 0" fill="none" stroke="#5fe1ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="120 200" style="filter:drop-shadow(0 0 4px #5fe1ff)"/></svg><div class="v mono">96%</div><div class="l">GPU</div></div>
+    <div class="g"><svg viewBox="0 0 100 60"><path d="M10 55a40 40 0 0 1 80 0" fill="none" stroke="rgba(95,225,255,.12)" stroke-width="6" stroke-linecap="round"/><path d="M10 55a40 40 0 0 1 80 0" fill="none" stroke="#5fe1ff" stroke-width="6" stroke-linecap="round" stroke-dasharray="22 200" style="filter:drop-shadow(0 0 4px #5fe1ff)"/></svg><div class="v mono">18%</div><div class="l">CPU</div></div>
+    <div class="g"><svg viewBox="0 0 100 60"><path d="M10 55a40 40 0 0 1 80 0" fill="none" stroke="rgba(255,182,72,.14)" stroke-width="6" stroke-linecap="round"/><path d="M10 55a40 40 0 0 1 80 0" fill="none" stroke="#ffb648" stroke-width="6" stroke-linecap="round" stroke-dasharray="88 200" style="filter:drop-shadow(0 0 4px #ffb648)"/></svg><div class="v mono">70%</div><div class="l">MEMORY</div></div>
+   </div>
+  </div>
+  <div class="glass card">
+   <div class="hd"><span class="lab">Throughput</span><span class="mono">LAST 20</span></div>
+   <div class="big mono">23.9<small>TOK/S</small></div>
+   <svg class="spark" viewBox="0 0 280 56" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5fe1ff" stop-opacity=".35"/><stop offset="1" stop-color="#5fe1ff" stop-opacity="0"/></linearGradient></defs><path d="M0 40 L20 34 L40 37 L60 26 L80 30 L100 22 L120 25 L140 18 L160 24 L180 16 L200 20 L220 13 L240 18 L260 10 L280 14 L280 56 L0 56Z" fill="url(#sg)"/><path d="M0 40 L20 34 L40 37 L60 26 L80 30 L100 22 L120 25 L140 18 L160 24 L180 16 L200 20 L220 13 L240 18 L260 10 L280 14" fill="none" stroke="#5fe1ff" stroke-width="1.6" style="filter:drop-shadow(0 0 4px #5fe1ff)"/></svg>
+  </div>
+  <div class="glass card">
+   <div class="hd"><span class="lab">Today</span><span class="mono">TOKENS / HR</span></div>
+   <div class="bars"><i style="height:10%"></i><i style="height:22%"></i><i style="height:15%"></i><i style="height:40%"></i><i style="height:65%"></i><i style="height:30%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:95%"></i><i style="height:45%"></i><i style="height:20%"></i><i style="height:60%"></i></div>
+  </div>
+  <div class="glass card">
+   <div class="hd"><span class="lab">Engine</span><span class="mono" style="color:var(--ok)">● ONLINE</span></div>
+   <div class="row"><span>Model</span><span class="mono">qwen3.5-9b</span></div>
+   <div class="row"><span>Chat memory</span><span class="mono">2.2k / 16k</span></div>
+   <div class="row"><span>Cost</span><span class="mono" style="color:var(--ok)">$0.00</span></div>
+   <div class="row"><span>Link</span><span class="mono">Tailscale</span></div>
+  </div>
+ </aside>
+</div>
+<nav class="mob-nav">
+ <div class="nb on"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>CHAT</div>
+ <div class="nb"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>CHATS</div>
+ <div class="nb"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>STATS</div>
+ <div class="nb"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4"/></svg>SYSTEM</div>
+</nav>
+</body></html>

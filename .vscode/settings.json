@@ -1,0 +1,9 @@
+{
+  "files.exclude": { "**/.password": true, "**/__pycache__": true },
+  "search.exclude": { "dashboard/data/**": true },
+  "files.associations": { "*.command": "shellscript" },
+  "markdown.preview.breaks": true,
+  "workbench.startupEditor": "readme",
+  "continue.enableTabAutocomplete": true,
+  "continue.telemetryEnabled": false
+}

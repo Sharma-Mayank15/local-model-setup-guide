@@ -1,0 +1,7 @@
+# private: never commit
+.password
+**/.password
+server.log
+*.log
+data/
+.DS_Store

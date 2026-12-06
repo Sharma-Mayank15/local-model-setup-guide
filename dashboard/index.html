@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Qwen Dashboard</title>
+<style>
+:root{
+  --bg:#0b0d12;--surface:#12151c;--surface2:#181c26;--surface3:#1f2430;--border:#242a37;--border2:#2e3545;
+  --text:#e9ebf1;--muted:#8d95a8;--faint:#5d6578;
+  --accent:#7c8cff;--accent-soft:rgba(124,140,255,.14);--accent2:#3ec7b8;--accent2-soft:rgba(62,199,184,.14);
+  --good:#3ccf91;--good-soft:rgba(60,207,145,.13);--warn:#f5b941;--warn-soft:rgba(245,185,65,.13);--bad:#f06a6a;--bad-soft:rgba(240,106,106,.13);
+  --radius:14px;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px rgba(0,0,0,.25);
+  --side:268px;--rail:300px;--nav:64px;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#f4f5f8;--surface:#ffffff;--surface2:#f7f8fb;--surface3:#eef0f5;--border:#e3e6ee;--border2:#d6dae4;
+    --text:#151821;--muted:#5f6779;--faint:#9aa1b2;--accent:#5466f0;--accent-soft:rgba(84,102,240,.10);--accent2:#159f92;--accent2-soft:rgba(21,159,146,.10);
+    --good:#17a46b;--good-soft:rgba(23,164,107,.10);--warn:#c98a06;--warn-soft:rgba(201,138,6,.10);--bad:#d64545;--bad-soft:rgba(214,69,69,.10);
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.05);}
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+a{color:var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}.faint{color:var(--faint)}
+.adv{display:none!important}
+body.adv-on .adv{display:revert!important}
+body.adv-on .r.adv,body.adv-on .meta .chip.adv{display:flex!important}
+body.adv-on .meta .chip.adv{display:inline-flex!important}
+body.adv-on .simple-only{display:none!important}
+
+/* ---------- layout ---------- */
+#app{display:grid;grid-template-columns:var(--side) 1fr;height:100dvh}
+#side{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 12px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 14px rgba(124,140,255,.35)}
+.brand b{display:block;font-size:15px;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+.newchat{margin:4px 12px 10px;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:11px;background:var(--accent);color:#fff;font-weight:600;transition:filter .15s}
+.newchat:hover{filter:brightness(1.08)}
+nav.main{display:flex;flex-direction:column;gap:2px;padding:4px 10px}
+nav.main button{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--muted);font-weight:500;text-align:left}
+nav.main button:hover{background:var(--surface2);color:var(--text)}
+nav.main button.on{background:var(--accent-soft);color:var(--text)}
+nav.main button.on svg{color:var(--accent)}
+.side-h{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)}
+#sideChats{flex:1;overflow-y:auto;padding:0 8px 8px;min-height:0}
+.sc{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:9px;margin-bottom:1px}
+.sc:hover{background:var(--surface2)}
+.sc.on{background:var(--surface3)}
+.sc .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.sc .m{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--faint);margin-top:3px}
+.mini{flex:1;height:3px;border-radius:2px;background:var(--surface3);overflow:hidden;max-width:70px}
+.mini i{display:block;height:100%;background:var(--accent2)}
+.side-foot{border-top:1px solid var(--border);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+.dot.ok{background:var(--good);box-shadow:0 0 0 3px var(--good-soft)}
+.dot.busy{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);animation:pulse 1.2s infinite}
+.dot.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+@keyframes pulse{50%{opacity:.45}}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch .tr{width:34px;height:20px;border-radius:20px;background:var(--surface3);border:1px solid var(--border2);position:relative;transition:.2s;flex:none}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked+.tr{background:var(--accent);border-color:var(--accent)}
+.switch input:checked+.tr::after{left:16px;background:#fff}
+
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:none}
+.view{display:none;flex:1;min-height:0}
+.view.on{display:flex}
+.page{flex:1;overflow-y:auto;padding:26px 30px 40px}
+.page-in{max-width:1180px;margin:0 auto}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:24px;letter-spacing:-.02em}
+.ph p{margin:4px 0 0;color:var(--muted)}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);min-width:0}
+.card h3{margin:0 0 2px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card .sub{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.span2{grid-column:span 2}
+.kpi{position:relative;overflow:hidden}
+.kpi .lab{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .val{font-size:27px;font-weight:700;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.15}
+.kpi .val small{font-size:14px;font-weight:600;color:var(--muted);margin-left:3px}
+.kpi .hint{font-size:12px;color:var(--faint);margin-top:4px}
+.kpi .ic{position:absolute;right:14px;top:14px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.kpi .ic.t{background:var(--accent2-soft);color:var(--accent2)}
+.kpi .ic.g{background:var(--good-soft);color:var(--good)}
+.kpi .ic.w{background:var(--warn-soft);color:var(--warn)}
+.rows .r{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.rows .r:last-child{border-bottom:0}
+.rows .r span:first-child{color:var(--muted)}
+.rows .r span:last-child{text-align:right;font-variant-numeric:tabular-nums;word-break:break-word}
+.bar{height:8px;border-radius:5px;background:var(--surface3);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:5px;background:var(--accent);transition:width .5s}
+.chart{width:100%;display:block;max-height:240px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{padding:6px 12px;border-radius:7px;color:var(--muted);font-weight:500;font-size:13px}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:500;background:var(--surface3);color:var(--muted)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-weight:500;font-size:13px}
+.btn:hover{background:var(--surface3)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--bad)}
+.iconbtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
+.iconbtn:hover{background:var(--surface2);color:var(--text)}
+.health{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:var(--radius);margin-bottom:14px;border:1px solid}
+.health .hi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.health b{display:block;font-size:15px}
+.health span{color:var(--muted);font-size:13px}
+.health.good{background:var(--good-soft);border-color:color-mix(in srgb,var(--good) 30%,transparent)}.health.good .hi{background:var(--good);color:#fff}
+.health.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}.health.warn .hi{background:var(--warn);color:#fff}
+.health.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 30%,transparent)}.health.bad .hi{background:var(--bad);color:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl tr:last-child td{border-bottom:0}
+.tblwrap{overflow-x:auto;margin:0 -6px}
+.hbar{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;font-size:13px;padding:5px 0}
+.hbar .bar{height:10px}
+.explain{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted);margin-top:14px}
+.explain b{color:var(--text)}
+.empty-state{padding:30px;text-align:center;color:var(--muted)}
+
+/* ---------- chat ---------- */
+#v-chat{display:none}
+#v-chat.on{display:grid;grid-template-columns:1fr var(--rail)}
+.chatcol{display:flex;flex-direction:column;min-width:0;min-height:0}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--border);min-height:60px}
+.chathead .title{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent;border-radius:8px;padding:4px 8px;margin-left:-8px;background:none;outline:none}
+.chathead .title:hover{border-color:var(--border)}
+.chathead .title:focus{border-color:var(--accent);background:var(--surface)}
+.ctxpill{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 6px;border-radius:30px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;white-space:nowrap}
+.ring{width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--c,var(--accent2)) calc(var(--p,0)*1%),var(--surface3) 0);display:grid;place-items:center}
+.ring::after{content:"";width:18px;height:18px;border-radius:50%;background:var(--surface)}
+#msgs{flex:1;overflow-y:auto;padding:24px 20px 10px;scroll-behavior:smooth}
+.msgs-in{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:12px;align-items:flex-start}
+.msg .av{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700}
+.msg.user{flex-direction:row-reverse}
+.msg.user .av{background:var(--surface3);color:var(--muted)}
+.msg.bot .av{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.bubble{min-width:0;max-width:calc(100% - 42px)}
+.msg.user .bubble{background:var(--accent);color:#fff;padding:10px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap;word-wrap:break-word}
+.msg.bot .bubble{flex:1}
+.md{word-wrap:break-word;line-height:1.62}
+.md p{margin:0 0 10px}.md p:last-child{margin-bottom:0}
+.md ul,.md ol{margin:0 0 10px;padding-left:22px}.md li{margin:3px 0}
+.md h4{margin:14px 0 6px;font-size:15px}
+.md code{background:var(--surface3);padding:1px 6px;border-radius:5px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.md pre{background:#0d1017;border:1px solid var(--border);border-radius:11px;margin:10px 0;overflow:hidden}
+@media (prefers-color-scheme: light){.md pre{background:#f6f7fa}}
+.md pre .cb{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--muted)}
+.md pre code{display:block;background:none;padding:12px 14px;overflow-x:auto;white-space:pre}
+.md pre .cb button{font-size:11.5px;color:var(--muted)}
+.think{margin-bottom:8px;border-left:2px solid var(--border2);padding-left:10px;color:var(--muted);font-size:13px}
+.think summary{cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
+.think summary::-webkit-details-marker{display:none}
+.think .tt{white-space:pre-wrap;margin-top:6px;max-height:260px;overflow-y:auto}
+.meta{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--faint)}
+.meta .chip{padding:2px 7px;border-radius:6px;background:var(--surface2)}
+.meta button{padding:3px 6px;border-radius:6px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.meta button:hover{background:var(--surface2);color:var(--text)}
+.meta svg{width:14px;height:14px}
+.typing{display:inline-flex;gap:4px;padding:6px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bob 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.welcome{max-width:720px;margin:6vh auto 0;text-align:center}
+.welcome .logo{width:56px;height:56px;border-radius:16px;font-size:24px;margin:0 auto 14px}
+.welcome h2{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.welcome p{margin:0 0 22px;color:var(--muted)}
+.sugg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+.sugg button{text-align:left;padding:13px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);transition:.15s}
+.sugg button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.sugg b{display:block;font-size:13.5px;margin-bottom:2px}
+.sugg span{font-size:12.5px;color:var(--muted)}
+.trust{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:12.5px;color:var(--muted)}
+.trust span{display:flex;align-items:center;gap:6px}
+.trust svg{width:15px;height:15px;color:var(--good)}
+.banner{max-width:820px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);font-size:13px}
+.banner button{margin-left:auto;white-space:nowrap}
+.composer{padding:10px 20px 16px}
+.cbox{max-width:820px;margin:0 auto;background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:10px 10px 8px 14px;box-shadow:var(--shadow);transition:border-color .15s}
+.cbox:focus-within{border-color:var(--accent)}
+.cbox textarea{width:100%;border:0;outline:0;background:none;resize:none;max-height:200px;min-height:24px;line-height:1.5;padding:2px 0}
+.ctools{display:flex;align-items:center;gap:8px;margin-top:6px}
+.tog{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);font-size:12.5px;color:var(--muted);user-select:none;cursor:pointer}
+.tog.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+.tog svg{width:14px;height:14px}
+.sendbtn{margin-left:auto;width:36px;height:36px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;transition:.15s}
+.sendbtn:disabled{opacity:.4;cursor:default}
+.sendbtn.stop{background:var(--text);color:var(--bg)}
+.chint{max-width:820px;margin:7px auto 0;display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--faint)}
+
+/* rail */
+.rail{border-left:1px solid var(--border);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--surface2)}
+.rail .card{padding:14px}
+.rail .big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rail h4{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);display:flex;justify-content:space-between}
+
+/* chats page */
+.searchbox{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--border);min-width:260px}
+.searchbox input{border:0;outline:0;background:none;flex:1;min-width:0}
+.chatcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cc{display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:.15s}
+.cc:hover{border-color:var(--border2);transform:translateY(-1px)}
+.cc .top{display:flex;align-items:flex-start;gap:8px}
+.cc .top b{flex:1;font-size:14.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc .pv{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.cc .ctx{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+.cc .foot{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint)}
+.cc .foot .sp{flex:1}
+.cc .acts{display:flex;gap:2px}
+.cc .acts .iconbtn{width:28px;height:28px}
+.cc .acts svg{width:15px;height:15px}
+.pinned svg{color:var(--warn)}
+
+/* help */
+.help h2{font-size:16px;margin:0 0 8px}
+.help p,.help li{color:var(--muted);font-size:13.5px}
+.help ol,.help ul{padding-left:20px;margin:6px 0}
+.kbd{font:12px ui-monospace,Menlo,monospace;background:var(--surface3);padding:2px 6px;border-radius:5px;color:var(--text)}
+.copyfield{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font:12.5px ui-monospace,Menlo,monospace;margin:6px 0}
+.copyfield span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:18px;width:100%;max-width:440px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.4);max-height:90dvh;overflow-y:auto}
+.sheet h3{margin:0 0 4px;font-size:17px}
+.field{margin-top:16px}
+.field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.field label.switch{display:flex;margin-bottom:0}
+.field .help-t{font-size:12px;color:var(--muted);margin-top:6px}
+.field select{width:100%;padding:9px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+#bottomnav{display:none}
+
+/* analytics: tabs on phones */
+.mtabs{display:none}
+.showall{display:none;margin-top:10px;width:100%;justify-content:center}
+.explain summary{cursor:pointer;list-style:none}
+.explain summary::-webkit-details-marker{display:none}
+.explain summary::after{content:" ▾";color:var(--faint)}
+.explain[open] summary::after{content:" ▴"}
+@media (max-width:860px){
+  .desk-only{display:none!important}
+  .mtabs{display:flex;gap:4px;margin-top:14px;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:3px}
+  .mtabs button{flex:1;padding:7px 4px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .mtabs button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .tabbed{margin-top:8px!important}
+  .tabbed .pane{display:none}
+  .tabbed .pane.on{display:block}
+  .tabbed .card .sub{margin-bottom:8px}
+  #aKpis .kpi{padding:11px 12px}
+  #aKpis .kpi .val{font-size:20px;margin-top:2px}
+  #aKpis .kpi .lab{font-size:11.5px}
+  #aKpis .kpi .hint{font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  #recentCard:not(.all) .tbl tr:nth-child(n+7){display:none}
+  #recentCard:not(.all):not(.few) .showall{display:flex}
+  #recentCard.all .showall{display:flex}
+  .legend{gap:10px;font-size:11.5px}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1280px){ #v-chat.on{grid-template-columns:1fr} .rail{display:none} }
+@media (max-width:1100px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:860px){
+  #app{grid-template-columns:1fr}
+  #side{display:none}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));border-bottom:1px solid var(--border);background:var(--surface)}
+  .topbar .logo{width:30px;height:30px;font-size:14px;border-radius:9px}
+  .topbar b{font-size:15px;flex:1}
+  .gbadge{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:20px;background:var(--surface2);border:1px solid var(--border)}
+  #bottomnav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+  #bottomnav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-size:10.5px;color:var(--faint);font-weight:500}
+  #bottomnav button.on{color:var(--accent)}
+  #bottomnav svg{width:21px;height:21px}
+  .page{padding:18px 14px 30px}
+  .ph h1{font-size:21px}
+  .g3,.g2{grid-template-columns:1fr}
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .span2{grid-column:auto}
+  .kpi .val{font-size:22px}
+  .kpi .ic{display:none}
+  .card{padding:14px}
+  .chathead{padding:10px 14px;min-height:54px}
+  .ctxpill .lbl{display:none}
+  #msgs{padding:16px 12px 8px}
+  .composer{padding:8px 10px 10px}
+  .cbox textarea{font-size:16px}
+  .chint .k{display:none}
+  .sugg{grid-template-columns:1fr 1fr}
+  .welcome{margin-top:3vh}
+  .welcome h2{font-size:22px}
+  .searchbox{min-width:0;width:100%}
+  .chatcards{grid-template-columns:1fr}
+  .msg .av{display:none}
+  .md pre code{white-space:pre-wrap;word-break:break-word;font-size:12px}
+  .bubble{max-width:100%}
+  .msg.user .bubble{max-width:88%}
+  .hbar{grid-template-columns:90px 1fr 36px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ======== SIDEBAR (desktop) ======== -->
+  <aside id="side">
+    <div class="brand"><div class="logo">Q</div><div><b>Qwen Dashboard</b><small>Private AI on your Mac</small></div></div>
+    <button class="newchat" data-act="new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
+    <nav class="main" id="sideNav">
+      <button data-view="chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat</button>
+      <button data-view="chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>All chats</button>
+      <button data-view="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
+      <button data-view="system"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>System</button>
+      <button data-view="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Help &amp; guide</button>
+    </nav>
+    <div class="side-h"><span>Recent chats</span><span id="chatCount" class="num"></span></div>
+    <div id="sideChats"></div>
+    <div class="side-foot">
+      <div class="status"><span class="dot" id="sDot"></span><span id="sText">Connecting…</span></div>
+      <label class="switch"><span>Show technical details</span><input type="checkbox" class="advToggle"><span class="tr"></span></label>
+      <button class="btn" data-act="settings" style="justify-content:center"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </div>
+  </aside>
+
+  <!-- ======== MAIN ======== -->
+  <div id="main">
+    <div class="topbar">
+      <div class="logo">Q</div><b id="topTitle">Qwen</b>
+      <span class="gbadge num"><span class="dot" id="mDot"></span><span id="gBadge">GPU –</span></span>
+      <button class="iconbtn" data-act="new" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="iconbtn" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+
+    <!-- CHAT -->
+    <section class="view" id="v-chat">
+      <div class="chatcol">
+        <div class="chathead">
+          <input class="title" id="chatTitle" value="New chat" aria-label="Chat title" maxlength="80">
+          <div class="ctxpill" id="ctxPill" title="Chat memory (context window)"><div class="ring" id="ctxRing"></div><span class="num"><span class="lbl">Memory </span><b id="ctxLeft">16,384</b> <span class="muted">left</span></span></div>
+        </div>
+        <div id="msgs"><div class="msgs-in" id="msgsIn"></div></div>
+        <div class="composer">
+          <div class="banner" id="ctxBanner" hidden><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span id="ctxBannerText"></span><button class="btn" data-act="new">Start new chat</button></div>
+          <div class="cbox">
+            <textarea id="input" rows="1" placeholder="Ask Qwen anything…"></textarea>
+            <div class="ctools">
+              <span class="tog" id="thinkTog" title="Qwen reasons step by step before answering. Slower, better for hard questions."><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Think deeper</span>
+              <span class="faint num" id="modelChip" style="font-size:12px"></span>
+              <button class="sendbtn" id="sendBtn" aria-label="Send" disabled><svg viewBox="0 0 24 24" id="sendIc"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+          </div>
+          <div class="chint"><span><span class="k">Enter to send · Shift+Enter for new line · </span>Runs on your Mac, private</span><span class="num" id="lastStat"></span></div>
+        </div>
+      </div>
+      <aside class="rail">
+        <div class="card"><h4><span>GPU right now</span><span id="rGpuState" class="pill">idle</span></h4><div class="big" id="rGpu">–</div><canvas class="chart" id="rGpuChart" height="60"></canvas></div>
+        <div class="card"><h4><span>Memory</span><span id="rMemPct" class="num"></span></h4><div class="bar"><i id="rMemBar"></i></div><div class="rows" style="margin-top:8px"><div class="r"><span>Used</span><span id="rMemUsed">–</span></div><div class="r"><span>Qwen model</span><span id="rModelMem">–</span></div><div class="r adv"><span>CPU total</span><span id="rCpu">–</span></div></div></div>
+        <div class="card"><h4>This chat</h4><div class="rows"><div class="r"><span>Messages</span><span id="rMsgs">0</span></div><div class="r"><span>Memory used</span><span id="rCtxUsed">0</span></div><div class="r"><span>Memory left</span><span id="rCtxLeft">–</span></div></div><div class="bar" style="margin-top:6px"><i id="rCtxBar" style="background:var(--accent2)"></i></div></div>
+        <div class="card"><h4>Last reply</h4><div class="rows"><div class="r"><span>Speed</span><span id="rSpeed">–</span></div><div class="r"><span>First word after</span><span id="rTtft">–</span></div><div class="r"><span>Tokens written</span><span id="rOut">–</span></div><div class="r adv"><span>Tokens read</span><span id="rIn">–</span></div><div class="r adv"><span>GPU peak</span><span id="rGpuPeak">–</span></div></div></div>
+        <div class="card"><h4>Usage limit</h4><div style="font-size:20px;font-weight:700">Unlimited <span class="pill good" style="vertical-align:3px">Free</span></div><div class="muted" style="font-size:12.5px;margin-top:4px">No daily cap, no bill. Only each chat's memory is limited.</div></div>
+      </aside>
+    </section>
+
+    <!-- ALL CHATS -->
+    <section class="view" id="v-chats"><div class="page"><div class="page-in">
+      <div class="ph"><div><h1>All chats</h1><p>Your saved conversations. Shared between your Mac and phone. Tap one to continue.</p></div>
+        <div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chatSearch" placeholder="Search chats…"></div></div>
+      <div class="grid g4" style="margin-bottom:16px" id="chatsKpis"></div>
+      <div class="chatcards" id="chatCards"></div>
+    </div></div></section>
+
+    <!-- ANALYTICS -->
+    <section class="view" id="v-analytics"><div class="page"><div class="page-in">
+      <div class="ph"><div><h1>Analytics</h1><p>How much you use Qwen, how fast it is, and what it's saving you.</p></div>
+        <div class="seg" id="rangeSeg"><button data-r="today">Today</button><button data-r="week" class="on">7 days</button><button data-r="all">All time</button></div></div>
+      <div class="grid g4" id="aKpis"></div>
+
+      <div class="mtabs" data-group="charts"><button data-pane="days" class="on">Per day</button><button data-pane="speed">Speed</button><button data-pane="hours">Today by hour</button></div>
+      <div class="grid g3 tabbed" data-group="charts" style="margin-top:14px">
+        <div class="card span2 pane on" data-pane="days"><h3>Tokens per day</h3><p class="sub">Last 14 days. Taller bar = more chatting.</p><canvas class="chart" id="cDays" height="190"></canvas><div class="legend"><span><i style="background:var(--accent)"></i>Written by Qwen</span><span><i style="background:var(--accent2)"></i>Read by Qwen</span></div></div>
+        <div class="card desk-only"><h3>Usage limit</h3><p class="sub">What you're allowed to use</p>
+          <div style="font-size:30px;font-weight:800;letter-spacing:-.02em">∞ Unlimited</div>
+          <div class="muted" style="font-size:13px;margin:4px 0 14px">Qwen runs on your own Mac, so there's no daily cap and no bill.</div>
+          <div class="rows"><div class="r"><span>Cost so far</span><span style="color:var(--good);font-weight:600">$0.00</span></div><div class="r"><span>Would cost on a paid API*</span><span id="aSavedAll">–</span></div><div class="r"><span>Per-chat memory</span><span id="aCtxSize">16,384 tokens</span></div></div>
+          <div class="faint" style="font-size:11.5px;margin-top:8px" id="aPriceNote"></div></div>
+        <div class="card span2 pane" data-pane="speed"><h3>Reply speed</h3><p class="sub">Tokens per second for recent replies. Higher is faster.</p><canvas class="chart" id="cSpeed" height="170"></canvas></div>
+        <div class="card pane" data-pane="hours"><h3>Activity today</h3><p class="sub">Replies per hour</p><canvas class="chart" id="cHours" height="170"></canvas></div>
+      </div>
+
+      <div class="mtabs" data-group="split"><button data-pane="dev" class="on">Devices</button><button data-pane="via">Connection</button><button data-pane="gpu">GPU</button></div>
+      <div class="grid g3 tabbed" data-group="split" style="margin-top:14px">
+        <div class="card pane on" data-pane="dev"><h3>Devices</h3><p class="sub">Where you chat from</p><div id="aDevices"></div></div>
+        <div class="card pane" data-pane="via"><h3>Connection</h3><p class="sub">How you reached your Mac</p><div id="aVia"></div></div>
+        <div class="card pane" data-pane="gpu"><h3>GPU while answering</h3><p class="sub">How hard the graphics chip works per reply</p><div class="rows" id="aGpu"></div></div>
+      </div>
+
+      <div class="card" id="recentCard" style="margin-top:14px"><h3>Recent replies</h3><p class="sub">Every answer Qwen gave, newest first</p><div class="tblwrap"><table class="tbl" id="aRecent"></table></div>
+        <button class="btn showall" id="showAllRecent">Show all</button></div>
+      <details class="explain"><summary><b>What do these numbers mean?</b></summary><div style="margin-top:8px">
+        <b>Token</b>: a piece of a word. About 4 tokens make 3 words. &nbsp;·&nbsp; <b>Written</b>: tokens Qwen typed in its answers. &nbsp;·&nbsp; <b>Read</b>: tokens Qwen read before answering (your message plus the chat so far). &nbsp;·&nbsp; <b>First word</b>: how long you waited before the answer started. &nbsp;·&nbsp; <b>Would cost</b>: an estimate of the same usage on a paid cloud AI ($1 per million read, $3 per million written: Amazon Ergo's Bedrock price).</div></details>
+      <div style="margin-top:14px" class="adv"><button class="btn danger" id="clearAna"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>Reset analytics</button></div>
+    </div></div></section>
+
+    <!-- SYSTEM -->
+    <section class="view" id="v-system"><div class="page"><div class="page-in">
+      <div class="ph"><div><h1>System</h1><p>Your Mac's health and specs, live while Qwen is working.</p></div><span class="pill" id="sysUpdated">Live</span></div>
+      <div class="health good" id="health"><div class="hi"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div><b id="healthT">Checking…</b><span id="healthS"></span></div></div>
+      <div class="grid g4" id="sKpis"></div>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h3>GPU usage</h3><p class="sub">The graphics chip runs Qwen. It spikes while answering.</p><canvas class="chart" id="cGpu" height="120"></canvas></div>
+        <div class="card"><h3>CPU usage</h3><p class="sub">The main processor (all apps)</p><canvas class="chart" id="cCpu" height="120"></canvas></div>
+        <div class="card"><h3>Memory used</h3><p class="sub">Of <span id="memTotalTxt">16 GB</span> shared by CPU, GPU and apps</p><canvas class="chart" id="cMem" height="120"></canvas></div>
+      </div>
+      <div class="grid g3" style="margin-top:14px">
+        <div class="card"><h3>Qwen engine</h3><p class="sub">Ollama, the program that runs the model</p><div class="rows" id="sEngine"></div></div>
+        <div class="card"><h3>Model</h3><p class="sub" id="sModelName">–</p><div class="rows" id="sModel"></div></div>
+        <div class="card"><h3>Your Mac</h3><p class="sub" id="sMacName">–</p><div class="rows" id="sSpecs"></div></div>
+      </div>
+      <div class="grid g2" style="margin-top:14px">
+        <div class="card"><h3>Power &amp; storage</h3><p class="sub">Keep the Mac plugged in so your phone can always reach it</p><div class="rows" id="sPower"></div></div>
+        <div class="card"><h3>Open this dashboard from</h3><p class="sub">Your phone needs Tailscale switched on for the "anywhere" address</p><div id="sAddr"></div></div>
+      </div>
+    </div></div></section>
+
+    <!-- HELP -->
+    <section class="view" id="v-help"><div class="page"><div class="page-in help">
+      <div class="ph"><div><h1>Help &amp; guide</h1><p>Everything you need, in plain language.</p></div></div>
+      <div class="grid g2">
+        <div class="card"><h2>🚀 Quick start</h2><ol><li>Type a question in <b>Chat</b> and press Enter.</li><li>Qwen answers on your Mac. Nothing is sent to the internet.</li><li>Your chats save automatically. Find them in <b>All chats</b> to continue later, on the Mac or your phone.</li><li>Turn on <b>Think deeper</b> for hard problems (maths, logic, planning). It's slower but more careful.</li></ol></div>
+        <div class="card"><h2>📱 Use it on your phone</h2><ol><li>Open the <b>Tailscale</b> app and switch it on.</li><li>Open the "Anywhere" address from <b>System → Open this dashboard from</b>.</li><li>Log in: any username + your dashboard password.</li><li>Chrome menu ⋮ → <b>Add to Home screen</b> to open it like an app.</li></ol><p>The Mac must be on, awake and plugged in.</p></div>
+        <div class="card"><h2>🧠 What is "memory left"?</h2><p>Each chat can hold about <b>16,000 tokens</b> (roughly 12,000 words). Everything you and Qwen said is re-read each time, so the chat fills up as it grows. The ring at the top of the chat shows how much is left.</p><p>When a chat is nearly full, Qwen starts forgetting the oldest messages. Start a <b>New chat</b> then. You can raise the size in Settings, but it uses more of your Mac's memory.</p></div>
+        <div class="card"><h2>💸 Is it free? Any limits?</h2><p><b>Yes, free forever.</b> Qwen3.5 is open-source (Apache 2.0) and runs on your own Mac. There's no account, no daily limit and no bill. The only limits are your Mac's speed (about 20–26 tokens per second) and each chat's memory.</p></div>
+        <div class="card"><h2>🔒 Privacy</h2><p>Your messages never leave your devices. The phone connection goes through Tailscale's encrypted private network, and the dashboard is password-protected. Chats are saved on the Mac in <span class="kbd">~/QwenDashboard/data</span>.</p></div>
+        <div class="card"><h2>🛠 Something wrong?</h2><ul><li><b>Red dot / "engine off"</b>: open the Ollama app (llama icon in the menu bar).</li><li><b>Phone can't connect</b>: check Tailscale is on for both, and the Mac isn't asleep.</li><li><b>Slow answers</b>: close heavy apps; check memory on the System page.</li><li><b>Dashboard down</b>: run <span class="kbd">launchctl kickstart -k gui/$(id -u)/com.local.qwen-dashboard</span> in Terminal.</li></ul></div>
+        <div class="card span2"><h2>📖 Glossary</h2><div class="grid g2" style="gap:6px 24px">
+          <p><b>Token</b>: a piece of text, about ¾ of a word.</p><p><b>Tokens/sec</b>: how fast Qwen writes. 20 tok/s ≈ 15 words per second.</p>
+          <p><b>Context / memory</b>: how much of the chat Qwen can see at once.</p><p><b>GPU</b>: your Mac's graphics chip. It does the heavy maths for AI.</p>
+          <p><b>Ollama</b>: the free engine that runs Qwen on your Mac.</p><p><b>Quantization (Q4_K_M)</b>: a compressed model, 4-bit, so it fits in 16 GB.</p>
+          <p><b>Parameters (9B)</b>: the model's size, 9 billion learned numbers.</p><p><b>Tailscale</b>: a private, encrypted link between your phone and Mac.</p>
+          <p><b>Memory pressure</b>: how squeezed your RAM is. Lower "free %" = tighter.</p><p><b>Swap</b>: disk used as overflow memory. High swap = slower.</p>
+        </div></div>
+      </div>
+    </div></div></section>
+
+    <nav id="bottomnav">
+      <button data-view="chat"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Chat</button>
+      <button data-view="chats"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Chats</button>
+      <button data-view="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
+      <button data-view="system"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 9h6v6H9zM9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>System</button>
+      <button data-view="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Help</button>
+    </nav>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div class="modal" id="settings"><div class="sheet">
+  <h3>Settings</h3><div class="muted" style="font-size:13px">Saved on this device.</div>
+  <div class="field"><label for="setModel">Model</label><select id="setModel"></select></div>
+  <div class="field"><label for="setCtx">Chat memory size</label><select id="setCtx"><option value="8192">8K tokens: lightest, fastest</option><option value="16384">16K tokens: recommended</option><option value="32768">32K tokens: long chats, uses ~1.5 GB more RAM</option></select><div class="help-t">How much of a conversation Qwen can remember. Bigger uses more of your Mac's memory.</div></div>
+  <div class="field"><label class="switch" style="font-weight:600;color:var(--text)"><span>Think deeper by default</span><input type="checkbox" id="setThink"><span class="tr"></span></label><div class="help-t">Qwen reasons before answering. Better for hard questions, slower.</div></div>
+  <div class="field"><label class="switch" style="font-weight:600;color:var(--text)"><span>Show technical details</span><input type="checkbox" class="advToggle"><span class="tr"></span></label><div class="help-t">Shows extra numbers like tokens read, swap, CPU and quantization.</div></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:20px"><button class="btn pri" data-act="close">Done</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const $$ = s => [...document.querySelectorAll(s)];
+const fmt = n => n == null ? "–" : Math.round(n).toLocaleString();
+const k = n => n == null ? "–" : n >= 1e6 ? (n/1e6).toFixed(1)+"M" : n >= 1e5 ? (n/1e3).toFixed(0)+"k" :n >= 1e3 ? (n/1e3).toFixed(1)+"k" : String(Math.round(n));
+const GB = b => b == null ? "–" : (b/1073741824).toFixed(1)+" GB";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ago = t => { if(!t) return ""; const s = Date.now()/1000 - t; if (s < 60) return "just now"; if (s < 3600) return Math.floor(s/60)+"m ago"; if (s < 86400) return Math.floor(s/3600)+"h ago"; if (s < 604800) return Math.floor(s/86400)+"d ago"; return new Date(t*1000).toLocaleDateString(); };
+const dur = s => s == null ? "–" : s < 60 ? Math.round(s)+"s" : s < 3600 ? Math.floor(s/60)+"m "+Math.round(s%60)+"s" : s < 86400 ? Math.floor(s/3600)+"h "+Math.floor(s%3600/60)+"m" : Math.floor(s/86400)+"d "+Math.floor(s%86400/3600)+"h";
+const shortModel = m => (m||"").replace(/^hf\.co\/[^/]+\//, "").replace(/-GGUF/i, "").replace(/:latest$/, "");
+const I = {
+  copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
+  retry:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 17v5M5 17h14l-2-4V5H7v8z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
+  send:'<path d="M5 12h14M13 6l6 6-6 6"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/>',
+  bolt:'<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  msg:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>',
+  type:'<svg viewBox="0 0 24 24"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  warn:'<svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  wifi:'<svg viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg>',
+  inf:'<svg viewBox="0 0 24 24"><path d="M18.2 8.5a5 5 0 1 1 0 7c-2.3-2-4-5-6.2-7a5 5 0 1 0 0 7c2.2-2 3.9-5 6.2-7z"/></svg>',
+};
+
+// ---------------- settings & state ----------------
+const S = Object.assign({ think:false, ctx:16384, model:"", adv:false }, JSON.parse(localStorage.getItem("qd_settings") || "{}"));
+const saveSettings = () => localStorage.setItem("qd_settings", JSON.stringify(S));
+let chat = null, chats = [], busy = false, ctrl = null, live = null, sys = null, ana = null, range = "week", lastReply = null;
+const H = { gpu: Array(90).fill(null), cpu: Array(90).fill(null), mem: Array(90).fill(null) };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const blankChat = () => ({ id: null, title: "New chat", messages: [], ctx_used: 0, ctx_max: S.ctx, model: S.model, pinned: false });
+
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
+async function api(path, opts){ const r = await fetch(path, opts); if (!r.ok) throw new Error(r.status + " " + r.statusText); return r.json(); }
+function copyText(t){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(() => toast("Copied"));
+  const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); toast("Copied"); } catch { toast("Couldn't copy"); } ta.remove();
+}
+
+// ---------------- markdown (safe) ----------------
+const SYS = "You are Qwen, a helpful, friendly assistant running privately on the user's own Mac. Answer clearly and concisely using Markdown (headings, lists, **bold**, code blocks). Write maths in plain text with symbols like ×, ÷, ², √ (for example: 60 ÷ 0.75 = 80 km/h). Never use LaTeX.";
+function tex(t){
+  return "`" + t.replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\(?:mathrm|mathbf|textbf)\{([^}]*)\}/g, "$1")
+    .replace(/\\[dt]?frac\{([^}]*)\}\{([^}]*)\}/g, "$1 ÷ $2").replace(/\\sqrt\{([^}]*)\}/g, "√($1)")
+    .replace(/\\times/g, "×").replace(/\\cdot/g, "·").replace(/\\div/g, "÷").replace(/\\approx/g, "≈").replace(/\\neq/g, "≠")
+    .replace(/\\le(q)?\b/g, "≤").replace(/\\ge(q)?\b/g, "≥").replace(/\\pm/g, "±").replace(/\\pi/g, "π").replace(/\\infty/g, "∞")
+    .replace(/\\rightarrow|\\to\b/g, "→").replace(/\\(left|right)/g, "").replace(/\\[,;:! ]|\\quad|\\qquad/g, " ")
+    .replace(/\^\{([^}]*)\}/g, "^$1").replace(/_\{([^}]*)\}/g, "_$1").replace(/\^2\b/g, "²").replace(/\^3\b/g, "³")
+    .replace(/\\([a-zA-Z]+)/g, "$1").replace(/[{}]/g, "").replace(/\s+/g, " ").trim() + "`";
+}
+function md(src){
+  return String(src).split("```").map((p, i) => {
+    if (!(i % 2)) p = p.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => tex(t)).replace(/\\\[([\s\S]+?)\\\]/g, (_, t) => tex(t))
+      .replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => tex(t)).replace(/\$([^$\n]{1,120}?)\$/g, (m, t) => /[\\^_]/.test(t) ? tex(t) : m);
+    if (i % 2) {
+      const nl = p.indexOf("\n"), lang = nl >= 0 ? p.slice(0, nl).trim() : "", code = nl >= 0 ? p.slice(nl + 1) : p;
+      return `<pre><div class="cb"><span>${esc(lang) || "code"}</span><button data-copy>Copy</button></div><code>${esc(code.replace(/\n$/, ""))}</code></pre>`;
+    }
+    let out = "", list = null;
+    const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+    for (const l of p.split("\n")) {
+      let m;
+      if ((m = l.match(/^\s*[-*•]\s+(.*)/))) { if (list !== "ul") { if (list) out += `</${list}>`; out += "<ul>"; list = "ul"; } out += `<li>${inline(m[1])}</li>`; continue; }
+      if ((m = l.match(/^\s*(\d+)[.)]\s+(.*)/))) { if (list !== "ol") { if (list) out += `</${list}>`; out += `<ol start="${+m[1]}">`; list = "ol"; } out += `<li>${inline(m[2])}</li>`; continue; }
+      if (list) { out += `</${list}>`; list = null; }
+      if ((m = l.match(/^#{1,6}\s+(.*)/))) { out += `<h4>${inline(m[1])}</h4>`; continue; }
+      if (/^\s*(---|\*\*\*)\s*$/.test(l)) { out += "<hr style='border:0;border-top:1px solid var(--border);margin:12px 0'>"; continue; }
+      if (l.trim()) out += `<p>${inline(l)}</p>`;
+    }
+    if (list) out += `</${list}>`;
+    return out;
+  }).join("");
+}
+
+// ---------------- charts (canvas) ----------------
+function setupCanvas(c){
+  // remember the designed height once: c.height is changed below for sharp Retina drawing
+  if (!c.dataset.h) c.dataset.h = c.getAttribute("height");
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth || 300, h = Math.round(+c.dataset.h * (window.innerWidth <= 860 ? 0.78 : 1));
+  c.style.height = h + "px";
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const g = c.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+function lineChart(c, vals, { max = 100, color = css("--accent"), unit = "%", avg = null, labels = null } = {}){
+  if (!c || !c.offsetParent) return;
+  const { g, w, h } = setupCanvas(c), pl = 32, pb = labels ? 18 : 6, pt = 8, cw = w - pl - 6, ch = h - pb - pt;
+  g.font = "11px -apple-system,sans-serif"; g.fillStyle = css("--faint"); g.strokeStyle = css("--border"); g.lineWidth = 1;
+  for (let i = 0; i <= 2; i++) { const y = pt + ch * i / 2; g.beginPath(); g.moveTo(pl, y); g.lineTo(w - 6, y); g.stroke(); g.fillText(Math.round(max * (1 - i / 2)) + unit, 0, y + 4); }
+  const pts = vals.map((v, i) => v == null ? null : [pl + cw * i / Math.max(1, vals.length - 1), pt + ch * (1 - Math.min(v, max) / max)]);
+  const valid = pts.filter(Boolean); if (!valid.length) { g.fillText("Waiting for data…", pl + 8, pt + ch / 2); return; }
+  const grad = g.createLinearGradient(0, pt, 0, pt + ch); grad.addColorStop(0, color + "55"); grad.addColorStop(1, color + "00");
+  g.beginPath(); let started = false; pts.forEach(p => { if (!p) return; started ? g.lineTo(...p) : (g.moveTo(...p), started = true); });
+  g.strokeStyle = color; g.lineWidth = 2; g.stroke();
+  g.lineTo(valid[valid.length - 1][0], pt + ch); g.lineTo(valid[0][0], pt + ch); g.closePath(); g.fillStyle = grad; g.fill();
+  if (avg != null) { const y = pt + ch * (1 - avg / max); g.setLineDash([4, 4]); g.strokeStyle = css("--warn"); g.beginPath(); g.moveTo(pl, y); g.lineTo(w - 6, y); g.stroke(); g.setLineDash([]); g.fillStyle = css("--warn"); g.fillText("avg " + avg, w - 52, y - 4); }
+  if (labels) { g.fillStyle = css("--faint"); labels.forEach((l, i) => { if (l) g.fillText(l, pl + cw * i / Math.max(1, vals.length - 1) - 10, h - 3); }); }
+  const last = valid[valid.length - 1]; g.beginPath(); g.arc(last[0], last[1], 3.5, 0, 7); g.fillStyle = color; g.fill();
+}
+function barChart(c, labels, series, { stacked = true, every = 1 } = {}){
+  if (!c || !c.offsetParent) return;
+  const { g, w, h } = setupCanvas(c), pl = 36, pb = 20, pt = 8, cw = w - pl - 4, ch = h - pb - pt, n = labels.length;
+  const totals = labels.map((_, i) => stacked ? series.reduce((a, s) => a + (s.values[i] || 0), 0) : Math.max(...series.map(s => s.values[i] || 0)));
+  const max = Math.max(1, ...totals) * 1.1;
+  g.font = "11px -apple-system,sans-serif"; g.strokeStyle = css("--border"); g.fillStyle = css("--faint"); g.lineWidth = 1;
+  for (let i = 0; i <= 2; i++) { const y = pt + ch * i / 2; g.beginPath(); g.moveTo(pl, y); g.lineTo(w - 4, y); g.stroke(); g.fillText(k(max * (1 - i / 2)), 0, y + 4); }
+  const bw = Math.max(3, cw / n * 0.62);
+  labels.forEach((l, i) => {
+    const x = pl + cw * (i + 0.5) / n - bw / 2; let y0 = pt + ch;
+    series.forEach(s => { const v = s.values[i] || 0, bh = ch * v / max; if (bh <= 0) return; g.fillStyle = s.color; const r = Math.min(4, bw / 2, bh); g.beginPath(); g.roundRect ? g.roundRect(x, y0 - bh, bw, bh, [r, r, 0, 0]) : g.rect(x, y0 - bh, bw, bh); g.fill(); y0 -= bh; });
+    if (i % every === 0) { g.fillStyle = css("--faint"); g.textAlign = "center"; g.fillText(l, x + bw / 2, h - 5); g.textAlign = "left"; }
+  });
+}
+const ctxColor = p => p >= 90 ? css("--bad") : p >= 70 ? css("--warn") : css("--accent2");
+
+// ---------------- routing ----------------
+const VIEWS = ["chat", "chats", "analytics", "system", "help"];
+function go(v){
+  if (!VIEWS.includes(v)) v = "chat";
+  $$(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
+  $$("[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v));
+  $("topTitle").textContent = { chat: "Qwen", chats: "All chats", analytics: "Analytics", system: "System", help: "Help" }[v];
+  if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
+  if (v === "chats") loadChats();
+  if (v === "analytics") loadAnalytics();
+  if (v === "system") { loadSystem(); requestAnimationFrame(drawSystemCharts); }
+  if (v === "chat") setTimeout(() => $("input").focus({ preventScroll: true }), 50);
+}
+document.addEventListener("click", e => {
+  const vb = e.target.closest("[data-view]"); if (vb) { go(vb.dataset.view); return; }
+  const a = e.target.closest("[data-act]"); if (a) {
+    const act = a.dataset.act;
+    if (act === "new") { newChat(); }
+    if (act === "settings") openSettings();
+    if (act === "close") $("settings").classList.remove("on");
+    return;
+  }
+  const cp = e.target.closest("[data-copy]"); if (cp) { copyText(cp.closest("pre").querySelector("code").textContent); return; }
+  if (e.target.id === "settings") $("settings").classList.remove("on");
+});
+window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+// ---------------- settings ----------------
+function applyAdv(){ document.body.classList.toggle("adv-on", S.adv); $$(".advToggle").forEach(t => t.checked = S.adv); }
+$$(".advToggle").forEach(t => t.addEventListener("change", () => { S.adv = t.checked; saveSettings(); applyAdv(); }));
+function openSettings(){ $("setCtx").value = String(S.ctx); $("setThink").checked = S.think; $("settings").classList.add("on"); }
+$("setCtx").onchange = () => { S.ctx = +$("setCtx").value; saveSettings(); if (chat) chat.ctx_max = S.ctx; renderCtx(); $("aCtxSize").textContent = fmt(S.ctx) + " tokens"; toast("Chat memory set to " + k(S.ctx)); };
+$("setThink").onchange = () => { S.think = $("setThink").checked; saveSettings(); renderThink(); };
+$("setModel").onchange = () => { S.model = $("setModel").value; S.modelChosen = true; saveSettings(); $("modelChip").textContent = shortModel(S.model); };
+function renderThink(){ $("thinkTog").classList.toggle("on", S.think); }
+$("thinkTog").onclick = () => { S.think = !S.think; saveSettings(); renderThink(); toast(S.think ? "Think deeper: on (slower, more careful)" : "Think deeper: off (faster)"); };
+async function loadModels(){
+  try {
+    const list = await api("/models");
+    $("setModel").innerHTML = list.map(m => `<option value="${esc(m)}">${esc(shortModel(m))}</option>`).join("");
+    // Prefer the shared alias so the dashboard and VS Code use ONE copy of the model in memory
+    const shared = list.find(m => m.startsWith("qwen3.5-9b"));
+    if (!S.model || !list.includes(S.model) || (shared && S.model.startsWith("hf.co/") && !S.modelChosen)) S.model = shared || list.find(m => /qwen/i.test(m)) || list[0] || "";
+    $("setModel").value = S.model; saveSettings(); $("modelChip").textContent = shortModel(S.model);
+  } catch { $("modelChip").textContent = "engine offline"; }
+}
+
+// ---------------- chats ----------------
+async function loadChats(){
+  try { chats = await api("/chats"); } catch { return; }
+  renderSideChats(); renderChatCards();
+}
+function renderSideChats(){
+  $("chatCount").textContent = chats.length || "";
+  $("sideChats").innerHTML = chats.length ? chats.slice(0, 40).map(c => {
+    const p = Math.min(100, (c.ctx_used || 0) / (c.ctx_max || 16384) * 100);
+    return `<button class="sc ${chat && chat.id === c.id ? "on" : ""}" data-open="${esc(c.id)}"><span class="t">${c.pinned ? "📌 " : ""}${esc(c.title)}</span><span class="m"><span>${ago(c.updated)}</span>·<span class="mini"><i style="width:${p}%;background:${ctxColor(p)}"></i></span><span class="num">${Math.round(p)}%</span></span></button>`;
+  }).join("") : `<div class="faint" style="padding:8px 10px;font-size:12.5px">No saved chats yet. Start one!</div>`;
+}
+const plain = t => String(t || "").replace(/\$\$?|\\[a-zA-Z]+|[{}*#`>_|]/g, "").replace(/\s+/g, " ").trim();
+function renderChatCards(){
+  const q = ($("chatSearch").value || "").toLowerCase();
+  const list = chats.filter(c => !q || (c.title + " " + c.preview).toLowerCase().includes(q));
+  const totalMsgs = chats.reduce((a, c) => a + c.messages, 0), full = chats.filter(c => c.ctx_used / c.ctx_max >= .7).length;
+  $("chatsKpis").innerHTML = [
+    kpi("Saved chats", fmt(chats.length), "", "Stored on your Mac", I.msg),
+    kpi("Messages", fmt(totalMsgs), "", "Across all chats", I.type, "t"),
+    kpi("Memory nearly full", fmt(full), "", "Chats over 70%: start fresh for best results", I.warn, "w"),
+    kpi("Last activity", chats[0] ? ago(chats[0].updated) : "–", "", chats[0] ? esc(chats[0].title).slice(0, 34) : "No chats yet", I.clock, "g"),
+  ].join("");
+  $("chatCards").innerHTML = list.length ? list.map(c => {
+    const used = c.ctx_used || 0, max = c.ctx_max || 16384, p = Math.min(100, used / max * 100), left = Math.max(0, max - used);
+    return `<div class="card cc" data-open="${esc(c.id)}">
+      <div class="top"><b>${esc(c.title)}</b><div class="acts">
+        <button class="iconbtn ${c.pinned ? "pinned" : ""}" data-pin="${esc(c.id)}" title="${c.pinned ? "Unpin" : "Pin to top"}">${I.pin}</button>
+        <button class="iconbtn" data-rename="${esc(c.id)}" title="Rename">${I.edit}</button>
+        <button class="iconbtn" data-del="${esc(c.id)}" title="Delete">${I.trash}</button></div></div>
+      <div class="pv">${esc(plain(c.preview)) || "<span class='faint'>No reply yet</span>"}</div>
+      <div><div class="ctx"><span>Memory: <b class="num">${k(used)}</b> / ${k(max)} used</span><span class="num" style="color:${ctxColor(p)}">${k(left)} left</span></div><div class="bar"><i style="width:${p}%;background:${ctxColor(p)}"></i></div></div>
+      <div class="foot"><span>${c.messages} messages</span>·<span>${ago(c.updated)}</span><span class="sp"></span><span class="pill acc">Continue →</span></div></div>`;
+  }).join("") : `<div class="card empty-state" style="grid-column:1/-1">${chats.length ? "No chats match your search." : "No saved chats yet. Your conversations will appear here automatically."}</div>`;
+}
+$("chatSearch").oninput = renderChatCards;
+document.addEventListener("click", async e => {
+  const pin = e.target.closest("[data-pin]"), ren = e.target.closest("[data-rename]"), del = e.target.closest("[data-del]"), open = e.target.closest("[data-open]");
+  if (pin || ren || del) {
+    e.stopPropagation();
+    const id = (pin || ren || del).dataset.pin || (pin || ren || del).dataset.rename || (pin || ren || del).dataset.del;
+    if (del) { if (!confirm("Delete this chat? This can't be undone.")) return; await fetch("/chats/" + id, { method: "DELETE" }); if (chat && chat.id === id) newChat(true); toast("Chat deleted"); return loadChats(); }
+    const full = await api("/chats/" + id);
+    if (pin) full.pinned = !full.pinned;
+    if (ren) { const t = prompt("Rename chat", full.title); if (!t) return; full.title = t.trim().slice(0, 80); }
+    await saveChatObj(full); if (chat && chat.id === id) { chat.title = full.title; chat.pinned = full.pinned; $("chatTitle").value = chat.title; }
+    return loadChats();
+  }
+  if (open) openChat(open.dataset.open);
+});
+async function openChat(id){
+  if (busy) { toast("Wait for the current answer to finish"); return; }
+  try { chat = await api("/chats/" + id); } catch { toast("Couldn't open chat"); return; }
+  chat.ctx_max = chat.ctx_max || S.ctx; localStorage.setItem("qd_current", id);
+  renderChat(); go("chat"); renderSideChats();
+}
+function newChat(silent){
+  if (busy && ctrl) ctrl.abort();
+  chat = blankChat(); localStorage.removeItem("qd_current"); renderChat(); go("chat"); renderSideChats();
+  if (!silent) $("input").focus();
+}
+async function saveChatObj(c){ await fetch("/chats/" + c.id, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(c) }); }
+async function saveChat(){ if (!chat.id) chat.id = newId(); localStorage.setItem("qd_current", chat.id); try { await saveChatObj(chat); } catch { toast("Couldn't save chat"); } loadChats(); }
+$("chatTitle").addEventListener("change", () => { chat.title = $("chatTitle").value.trim() || "New chat"; if (chat.id) saveChat(); });
+$("chatTitle").addEventListener("keydown", e => { if (e.key === "Enter") e.target.blur(); });
+
+// ---------------- chat rendering ----------------
+const SUGG = [
+  ["Explain simply", "What is a black hole? Explain like I'm 12.", "Learn anything in plain words"],
+  ["Write an email", "Write a polite email to my manager asking for Friday off.", "Drafts, replies, messages"],
+  ["Help with code", "Write a Python function that removes duplicates from a list and explain it.", "Write, fix, explain code"],
+  ["Summarize", "Summarize the key points of this text:\n\n", "Paste any long text"],
+  ["Plan something", "Make a simple 3-day study plan for learning SQL basics.", "Trips, studies, projects"],
+  ["Brainstorm", "Give me 10 creative name ideas for a small coffee shop.", "Ideas, names, angles"],
+];
+function renderChat(){
+  $("chatTitle").value = chat.title;
+  const box = $("msgsIn");
+  if (!chat.messages.length) {
+    box.innerHTML = `<div class="welcome"><div class="logo">Q</div><h2>What can I help with?</h2><p>Qwen 3.5 runs entirely on your Mac. Private, free and works offline.</p>
+      <div class="sugg">${SUGG.map((s, i) => `<button data-sugg="${i}"><b>${s[0]}</b><span>${s[2]}</span></button>`).join("")}</div>
+      <div class="trust"><span>${I.lock}Private: stays on your devices</span><span>${I.inf}Unlimited use</span><span>${I.check}Free forever</span></div></div>`;
+  } else {
+    box.innerHTML = "";
+    chat.messages.forEach((m, i) => box.appendChild(msgEl(m, i)));
+  }
+  renderCtx(); scrollDown(true);
+}
+document.addEventListener("click", e => { const s = e.target.closest("[data-sugg]"); if (s) { const t = SUGG[+s.dataset.sugg][1]; $("input").value = t; autoGrow(); if (t.endsWith("\n\n")) $("input").focus(); else send(); } });
+function msgEl(m, i){
+  const d = document.createElement("div"); d.className = "msg " + (m.role === "user" ? "user" : "bot");
+  if (m.role === "user") { d.innerHTML = `<div class="av">You</div><div class="bubble"></div>`; d.querySelector(".bubble").textContent = m.content; return d; }
+  d.innerHTML = `<div class="av">Q</div><div class="bubble"><details class="think" ${m.thinking ? "" : "hidden"}><summary>${I.bolt.replace('<svg', '<svg style="width:14px;height:14px"')}<span>Thought process</span></summary><div class="tt"></div></details><div class="md"></div><div class="meta"></div></div>`;
+  d.querySelector(".tt").textContent = m.thinking || "";
+  d.querySelector(".md").innerHTML = m.content ? md(m.content) : `<span class="typing"><i></i><i></i><i></i></span>`;
+  renderMeta(d, m, i); return d;
+}
+function renderMeta(d, m, i){
+  const meta = d.querySelector(".meta"); if (!meta) return;
+  if (!m.content && !m.meta) { meta.innerHTML = ""; return; }
+  const x = m.meta || {};
+  const bits = [];
+  if (x.tps) bits.push(`<span class="chip num">${x.tps} tok/s</span>`);
+  if (x.out) bits.push(`<span class="chip num">${fmt(x.out)} tokens</span>`);
+  if (x.total) bits.push(`<span class="chip num adv">${x.total.toFixed(1)}s</span>`);
+  if (x.ttft != null) bits.push(`<span class="chip num adv">first word ${x.ttft.toFixed(2)}s</span>`);
+  if (x.stopped) bits.push(`<span class="chip">stopped</span>`);
+  bits.push(`<button data-copymsg="${i}" title="Copy answer">${I.copy}Copy</button>`);
+  if (i === chat.messages.length - 1 && !busy) bits.push(`<button data-retry title="Ask again">${I.retry}Retry</button>`);
+  meta.innerHTML = bits.join("");
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-copymsg]"); if (c) { copyText(chat.messages[+c.dataset.copymsg].content); return; }
+  if (e.target.closest("[data-retry]") && !busy) { chat.messages.pop(); const last = chat.messages.pop(); renderChat(); send(last.content); }
+});
+function renderCtx(){
+  const used = chat.ctx_used || 0, max = chat.ctx_max || S.ctx, p = Math.min(100, used / max * 100), left = Math.max(0, max - used);
+  const col = ctxColor(p);
+  $("ctxRing").style.setProperty("--p", p); $("ctxRing").style.setProperty("--c", col);
+  $("ctxLeft").textContent = k(left); $("ctxPill").title = `Chat memory: ${fmt(used)} of ${fmt(max)} tokens used (${Math.round(p)}%). ${fmt(left)} left.`;
+  $("rMsgs").textContent = chat.messages.length; $("rCtxUsed").textContent = `${fmt(used)} (${Math.round(p)}%)`; $("rCtxLeft").textContent = fmt(left) + " tokens";
+  $("rCtxBar").style.width = p + "%"; $("rCtxBar").style.background = col;
+  const b = $("ctxBanner");
+  if (p >= 75) { b.hidden = false; $("ctxBannerText").textContent = p >= 95 ? "This chat's memory is full. Qwen is forgetting the oldest messages." : `This chat's memory is ${Math.round(p)}% full. Soon Qwen will start forgetting the oldest messages.`; }
+  else b.hidden = true;
+}
+function scrollDown(force){ const m = $("msgs"); if (force || m.scrollHeight - m.scrollTop - m.clientHeight < 160) m.scrollTop = m.scrollHeight; }
+
+// ---------------- sending ----------------
+const input = $("input");
+function autoGrow(){ input.style.height = "auto"; input.style.height = Math.min(200, input.scrollHeight) + "px"; $("sendBtn").disabled = !busy && !input.value.trim(); }
+input.addEventListener("input", autoGrow);
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.innerWidth > 860) { e.preventDefault(); send(); } });
+$("sendBtn").onclick = () => busy ? ctrl && ctrl.abort() : send();
+function setBusy(b){ busy = b; $("sendIc").innerHTML = b ? I.stop : I.send; $("sendBtn").classList.toggle("stop", b); $("sendBtn").setAttribute("aria-label", b ? "Stop" : "Send"); autoGrow(); }
+
+async function send(text){
+  text = (text ?? input.value).trim(); if (!text || busy) return;
+  if (!S.model) { toast("No model available. Is Ollama running?"); return; }
+  input.value = ""; autoGrow();
+  if (!chat.messages.length) { chat.title = text.replace(/\s+/g, " ").slice(0, 60) + (text.length > 60 ? "…" : ""); $("chatTitle").value = chat.title; $("msgsIn").innerHTML = ""; }
+  if (!chat.id) chat.id = newId();
+  chat.model = S.model; chat.ctx_max = S.ctx;
+  chat.messages.push({ role: "user", content: text, t: Date.now() / 1000 });
+  $("msgsIn").appendChild(msgEl(chat.messages[chat.messages.length - 1], chat.messages.length - 1));
+  const bot = { role: "assistant", content: "", thinking: "", t: Date.now() / 1000 };
+  chat.messages.push(bot);
+  const idx = chat.messages.length - 1, el = msgEl(bot, idx); $("msgsIn").appendChild(el); scrollDown(true);
+  const mdEl = el.querySelector(".md"), thEl = el.querySelector(".think"), ttEl = el.querySelector(".tt");
+  setBusy(true); ctrl = new AbortController();
+  const t0 = performance.now(); let first = null, final = null, raf = 0, thinkN = 0, thinkT0 = null, thinkEnd = null;
+  const paint = () => { raf = 0; mdEl.innerHTML = md(bot.content) || `<span class="typing"><i></i><i></i><i></i></span>`; scrollDown(); };
+  try {
+    const res = await fetch("/chat", { method: "POST", signal: ctrl.signal, headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: S.model, chat_id: chat.id, client_w: window.innerWidth, stream: true, think: S.think, keep_alive: "30m", options: { num_ctx: S.ctx },
+        messages: [{ role: "system", content: SYS }, ...chat.messages.slice(0, -1).map(m => ({ role: m.role, content: m.content }))] }) });
+    if (!res.ok) throw new Error((await res.text()) || res.statusText);
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
+        const j = JSON.parse(line); if (j.error) throw new Error(j.error);
+        const mm = j.message || {};
+        if (first === null && (mm.content || mm.thinking)) first = (performance.now() - t0) / 1000;
+        if (mm.thinking) { bot.thinking += mm.thinking; thinkN++; if (thinkT0 === null) thinkT0 = performance.now(); thEl.hidden = false; ttEl.textContent = bot.thinking;
+          thEl.querySelector("span").textContent = `Thinking… ${Math.round((performance.now() - thinkT0) / 1000)}s · ~${Math.round(thinkN * 0.75)} words so far (tap to watch)`; }
+        if (mm.content) { if (thinkT0 !== null && thinkEnd === null) thinkEnd = performance.now(); bot.content += mm.content; if (!raf) raf = requestAnimationFrame(paint); }
+        if (j.done) final = j;
+      }
+    }
+  } catch (e) {
+    if (e.name === "AbortError") bot.meta = { stopped: true };
+    else { bot.content += (bot.content ? "\n\n" : "") + "⚠️ " + (e.message.includes("Failed to fetch") ? "Can't reach your Mac. Check it's awake and Tailscale is on." : e.message); }
+  }
+  if (raf) cancelAnimationFrame(raf); paint();
+  if (bot.thinking) thEl.querySelector("span").textContent = `Thought for ${Math.round(((thinkT0 ? (thinkEnd || performance.now()) - thinkT0 : 0)) / 1000)}s · tap to see how`;
+  if (final) {
+    const tps = final.eval_count / (final.eval_duration / 1e9);
+    bot.meta = { out: final.eval_count, in: final.prompt_eval_count || 0, tps: +tps.toFixed(1), ttft: first, total: final.total_duration / 1e9 };
+    // thinking isn't sent back next turn, so only count the answer part of the output
+    const share = bot.thinking ? bot.content.length / Math.max(1, bot.content.length + bot.thinking.length) : 1;
+    chat.ctx_used = (final.prompt_eval_count || 0) + Math.round(final.eval_count * share);
+    lastReply = bot.meta;
+    $("rSpeed").textContent = bot.meta.tps + " tok/s"; $("rTtft").textContent = first != null ? first.toFixed(2) + " s" : "–";
+    $("rOut").textContent = fmt(bot.meta.out); $("rIn").textContent = fmt(bot.meta.in);
+    $("lastStat").textContent = `${bot.meta.tps} tok/s · ${fmt(bot.meta.out)} tokens`;
+  }
+  if (!bot.content) { bot.content = "_(stopped before answering)_"; paint(); }
+  setBusy(false); ctrl = null;
+  renderMeta(el, bot, idx); requestAnimationFrame(() => scrollDown());
+  const prev = $("msgsIn").children[idx - 2]; if (prev) renderMeta(prev, chat.messages[idx - 2], idx - 2);
+  renderCtx(); await saveChat();
+  if ($("v-analytics").classList.contains("on")) loadAnalytics();
+}
+
+// ---------------- live stats ----------------
+let peakDuring = 0;
+async function pollLive(){
+  try { live = await api("/stats"); } catch { live = null; }
+  const ok = live && live.ollama_up, isBusy = busy || (live && live.busy);
+  const dotCls = !live ? "bad" : !ok ? "bad" : isBusy ? "busy" : "ok";
+  ["sDot", "mDot"].forEach(id => $(id).className = "dot " + dotCls);
+  $("sText").textContent = !live ? "Can't reach your Mac" : !ok ? "Qwen engine is off: open Ollama" : isBusy ? "Qwen is answering…" : "Ready · running on your Mac";
+  if (!live) return;
+  const u = live.gpu.util ?? 0; if (isBusy) peakDuring = Math.max(peakDuring, u);
+  H.gpu.push(u); H.gpu.shift(); H.cpu.push(live.cpu.total); H.cpu.shift(); H.mem.push(live.mem.used / live.mem.total * 100); H.mem.shift();
+  $("gBadge").textContent = "GPU " + u + "%";
+  // rail
+  $("rGpu").textContent = u + "%"; $("rGpuState").textContent = isBusy ? "working" : "idle"; $("rGpuState").className = "pill " + (isBusy ? "acc" : "");
+  lineChart($("rGpuChart"), H.gpu.slice(-45), { unit: "" });
+  const mp = live.mem.used / live.mem.total * 100;
+  $("rMemPct").textContent = Math.round(mp) + "%"; $("rMemBar").style.width = mp + "%"; $("rMemBar").style.background = mp > 88 ? css("--bad") : mp > 75 ? css("--warn") : css("--accent");
+  $("rMemUsed").textContent = `${GB(live.mem.used)} / ${GB(live.mem.total)}`;
+  $("rModelMem").textContent = live.loaded.length ? GB(live.loaded[0].size_vram) + " on GPU" : "not loaded (loads on first message)";
+  $("rCpu").textContent = live.cpu.total + "%";
+  if (lastReply) $("rGpuPeak").textContent = peakDuring + "%";
+  if ($("v-system").classList.contains("on")) { renderSystemLive(); drawSystemCharts(); }
+}
+
+// ---------------- system page ----------------
+async function loadSystem(){ try { sys = await api("/system"); renderSystemStatic(); renderSystemLive(); } catch {} }
+function health(){
+  if (!live) return ["bad", "Can't reach your Mac", "Check the Mac is on and awake, and Tailscale is switched on."];
+  if (!live.ollama_up) return ["bad", "Qwen engine is off", "Open the Ollama app on the Mac (llama icon in the menu bar)."];
+  const issues = [];
+  if (live.mem.free_pct != null && live.mem.free_pct < 12) issues.push("memory is very tight: close some apps for faster answers");
+  if (sys && sys.thermal !== "Normal") issues.push("the Mac is warm and may slow down");
+  if (sys && sys.battery.source === "Battery" && sys.battery.pct < 25) issues.push("battery is low: plug in the charger");
+  if (sys && sys.disk.free < 15e9) issues.push("storage is almost full");
+  if (issues.length) return ["warn", "Working, with a heads-up", issues.join("; ").replace(/^./, c => c.toUpperCase()) + "."];
+  const busyTxt = (busy || live.busy) ? "Qwen is answering right now" : "Qwen is ready";
+  return ["good", "All good: your Mac is running Qwen comfortably", `${busyTxt}. Memory, temperature and power look healthy.`];
+}
+function renderSystemLive(){
+  if (!live) return;
+  const [cls, t, s] = health(); const h = $("health"); h.className = "health " + cls;
+  h.querySelector(".hi").innerHTML = cls === "good" ? I.check : cls === "warn" ? I.warn : I.x; $("healthT").textContent = t; $("healthS").textContent = s;
+  const mp = live.mem.used / live.mem.total * 100, fp = live.mem.free_pct;
+  const b = sys ? sys.battery : null;
+  $("sKpis").innerHTML = [
+    kpi("GPU (graphics chip)", (live.gpu.util ?? 0) + "<small>%</small>", "", (busy || live.busy) ? "Working on an answer" : "Idle: waiting for a question", I.bolt),
+    kpi("CPU (processor)", live.cpu.total + "<small>%</small>", "", `Qwen engine: ${live.cpu.ollama}%`, I.clock, "t"),
+    kpi("Memory used", GB(live.mem.used).replace(" GB", "<small>GB</small>"), "", `${Math.round(mp)}% of ${GB(live.mem.total)}` + (fp != null ? ` · pressure ${fp > 30 ? "low" : fp > 12 ? "medium" : "high"}` : ""), I.type, mp > 88 ? "w" : "g"),
+    b ? kpi("Battery", (b.pct ?? "–") + "<small>%</small>", "", b.source === "Power adapter" ? "Plugged in" + (b.state ? " · " + b.state : "") : "On battery" + (b.remaining ? " · " + b.remaining + " left" : ""), I.coin, b.source === "Battery" && b.pct < 25 ? "w" : "g")
+      : kpi("Battery", "–", "", "", I.coin),
+  ].join("");
+  if (sys) {
+    const L = live.loaded[0];
+    $("sEngine").innerHTML = rows([
+      ["Status", live.ollama_up ? `<span class="pill good">Running</span>` : `<span class="pill bad">Off</span>`],
+      ["Right now", (busy || live.busy) ? "Answering" : L ? "Model loaded, ready" : "Sleeping (wakes on first message)"],
+      ["Model in memory", L ? GB(L.size_vram) + (L.size_vram >= L.size ? " · 100% on GPU" : ` · ${Math.round(L.size_vram / L.size * 100)}% on GPU`) : "–"],
+      ["Chat memory loaded", L && L.ctx ? fmt(L.ctx) + " tokens" : "–"],
+      ["Unloads after idle", L && L.expires ? untilTxt(L.expires) : "–"],
+      ["Ollama version", sys.ollama_version || "–", true],
+      ["Swap in use", GB(live.mem.swap_used) + " of " + GB(live.mem.swap_total), true],
+      ["Memory free (pressure)", fp != null ? fp + "%" : "–", true],
+    ]);
+  }
+}
+function untilTxt(iso){ const s = (new Date(iso) - Date.now()) / 1000; return s > 0 ? "in " + dur(s) : "now"; }
+function renderSystemStatic(){
+  if (!sys) return; const sp = sys.specs || {};
+  $("memTotalTxt").textContent = GB(sp.memory);
+  $("sMacName").textContent = sp.computer_name || sp.model;
+  $("sSpecs").innerHTML = rows([
+    ["Model", `${sp.model || "Mac"}`], ["Chip", sp.chip || "–"],
+    ["CPU cores", sp.cpu_cores ? `${sp.cpu_cores}` + (sp.p_cores ? ` (${sp.p_cores} performance + ${sp.e_cores} efficiency)` : "") : "–"],
+    ["GPU cores", sp.gpu_cores ?? "–"], ["Memory (RAM)", GB(sp.memory) + " unified"], ["macOS", sp.macos || "–"],
+    ["Model ID", sp.model_id || "–", true], ["Graphics API", sp.metal || "–", true], ["Architecture", sp.arch || "–", true],
+    ["Mac running for", dur(sys.uptime)],
+  ]);
+  const m = (sys.models || []).find(x => x.name === S.model) || (sys.models || [])[0];
+  if (m) {
+    $("sModelName").textContent = shortModel(m.name);
+    $("sModel").innerHTML = rows([
+      ["Family", (m.family || "").replace("qwen35", "Qwen 3.5")], ["Size", (m.parameters || "–").replace("B", " billion parameters")],
+      ["Can do", (m.capabilities || []).map(c => ({ completion: "chat", thinking: "thinking", tools: "tool use", vision: "images*" }[c] || c)).join(", ") || "–"],
+      ["Chat memory (your setting)", fmt(S.ctx) + " tokens"], ["Max memory it supports", m.native_context ? fmt(m.native_context) + " tokens" : "–"],
+      ["Download size", GB(m.size)], ["Compression", m.quantization || "–", true], ["File format", (m.format || "").toUpperCase(), true],
+      ["License / cost", "Apache 2.0 · Free"],
+    ]);
+  }
+  const b = sys.battery, d = sys.disk;
+  $("sPower").innerHTML = rows([
+    ["Power", b.source + (b.state ? " · " + b.state : "")], ["Battery", b.pct != null ? b.pct + "%" : "–"],
+    ["Temperature", sys.thermal === "Normal" ? `<span class="pill good">Normal</span>` : `<span class="pill warn">${esc(sys.thermal)}</span>`],
+    ["Storage free", `${GB(d.free)} of ${GB(d.total)}`],
+  ]) + `<div class="bar" style="margin-top:8px"><i style="width:${(1 - d.free / d.total) * 100}%"></i></div>`;
+  const a = sys.addresses || {}, port = sys.port;
+  const addr = [["📱 Anywhere (Tailscale)", a.tailscale], ["🏠 Same Wi-Fi", a.wifi], ["💻 On this Mac", "localhost"]].filter(x => x[1]);
+  $("sAddr").innerHTML = addr.map(([l, ip]) => `<div style="font-size:12.5px;color:var(--muted);margin-top:8px">${l}</div><div class="copyfield"><span>http://${ip}:${port}</span><button class="iconbtn" style="width:28px;height:28px" data-copyaddr="http://${ip}:${port}">${I.copy}</button></div>`).join("")
+    + `<div class="faint" style="font-size:12px;margin-top:8px">Log in with any username and your dashboard password. Dashboard running for ${dur(Date.now() / 1000 - sys.server_started)}.</div>`;
+}
+document.addEventListener("click", e => { const c = e.target.closest("[data-copyaddr]"); if (c) copyText(c.dataset.copyaddr); });
+function drawSystemCharts(){ lineChart($("cGpu"), H.gpu, { color: css("--accent") }); lineChart($("cCpu"), H.cpu, { color: css("--accent2") }); lineChart($("cMem"), H.mem, { color: css("--warn") }); }
+
+// ---------------- analytics ----------------
+async function loadAnalytics(){ try { ana = await api("/analytics"); renderAnalytics(); } catch {} }
+document.addEventListener("click", e => {
+  const t = e.target.closest(".mtabs button"); if (!t) return;
+  const g = t.parentElement.dataset.group;
+  t.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === t));
+  document.querySelectorAll(`.tabbed[data-group="${g}"] .pane`).forEach(p => p.classList.toggle("on", p.dataset.pane === t.dataset.pane));
+  renderAnalytics();
+});
+$("showAllRecent").onclick = () => { const c = $("recentCard"); c.classList.toggle("all"); $("showAllRecent").textContent = c.classList.contains("all") ? "Show less" : "Show all"; };
+$("rangeSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; range = b.dataset.r; $$("#rangeSeg button").forEach(x => x.classList.toggle("on", x === b)); renderAnalytics(); };
+function kpi(lab, val, small, hint, icon, tone){ return `<div class="card kpi"><div class="lab">${lab}</div><div class="val">${val}${small ? `<small>${small}</small>` : ""}</div><div class="hint">${hint || ""}</div>${icon ? `<div class="ic ${tone || ""}">${icon}</div>` : ""}</div>`; }
+function rows(list){ return list.map(([a, b, adv]) => `<div class="r ${adv ? "adv" : ""}"><span>${a}</span><span>${b}</span></div>`).join(""); }
+function hbars(obj, color){
+  const e = Object.entries(obj).sort((a, b) => b[1] - a[1]), tot = e.reduce((a, x) => a + x[1], 0);
+  if (!tot) return `<div class="faint" style="font-size:13px">No data yet. Ask Qwen something!</div>`;
+  return e.map(([n, v]) => `<div class="hbar"><span>${esc(n)}</span><div class="bar"><i style="width:${v / tot * 100}%;background:${color}"></i></div><span class="num muted">${Math.round(v / tot * 100)}%</span></div>`).join("");
+}
+function renderAnalytics(){
+  if (!ana) return; const R = ana[range], label = { today: "today", week: "in the last 7 days", all: "all time" }[range];
+  const words = R.out * 0.75;
+  $("aKpis").innerHTML = [
+    kpi("Replies", fmt(R.requests), "", `Answers from Qwen ${label}`, I.msg),
+    kpi("Tokens written", k(R.out), "", `≈ ${k(words)} words · ${k(R.in)} tokens read`, I.type, "t"),
+    kpi("Average speed", R.avg_tps ?? "–", R.avg_tps ? "tok/s" : "", R.avg_tps ? `≈ ${Math.round(R.avg_tps * 0.75)} words/sec · best ${R.best_tps}` : "No replies yet", I.bolt),
+    kpi("Typical wait", R.median_ttft != null ? R.median_ttft.toFixed(1) : "–", R.median_ttft != null ? "sec" : "", "Before the first word appears", I.clock, "t"),
+    kpi("Cost", "$0.00", "", `Paid API would be ≈ $${R.saved_usd.toFixed(R.saved_usd < 1 ? 3 : 2)}`, I.coin, "g"),
+    kpi("Usage limit", "∞", "", "Unlimited: no caps, no quota", I.inf, "g"),
+    kpi("Qwen busy time", dur(R.busy_seconds), "", "Total time spent answering", I.clock, "w"),
+    kpi("Saved chats", fmt(ana.chats), "", ana.first_use ? "Using since " + new Date(ana.first_use * 1000).toLocaleDateString() : "Start chatting!", I.msg, "t"),
+  ].join("");
+  $("aSavedAll").textContent = "$" + ana.all.saved_usd.toFixed(ana.all.saved_usd < 1 ? 3 : 2);
+  $("aPriceNote").textContent = `*Estimate at $${ana.price.in}/million tokens read and $${ana.price.out}/million written (Amazon Ergo's price on AWS Bedrock).`;
+  $("aCtxSize").textContent = fmt(S.ctx) + " tokens";
+  barChart($("cDays"), ana.days.map(d => window.innerWidth < 600 ? d.dow[0] : d.date.split(" ")[0]), [{ values: ana.days.map(d => d.out), color: css("--accent") }, { values: ana.days.map(d => d.in), color: css("--accent2") + "99" }], { every: 1 });
+  const sp = ana.speed_series;
+  lineChart($("cSpeed"), sp.map(x => x.tps), { max: Math.max(30, ...sp.map(x => x.tps || 0)) * 1.15 | 0, unit: "", avg: ana.all.avg_tps, color: css("--accent") });
+  barChart($("cHours"), ana.hours.map((_, i) => i % 6 === 0 ? (i === 0 ? "12a" : i === 12 ? "12p" : i < 12 ? i + "a" : (i - 12) + "p") : ""), [{ values: ana.hours, color: css("--accent2") }], { every: 1 });
+  $("aDevices").innerHTML = hbars(ana.devices, css("--accent"));
+  $("aVia").innerHTML = hbars(ana.via, css("--accent2"));
+  $("aGpu").innerHTML = rows([["Average during replies", ana.gpu_avg != null ? ana.gpu_avg + "%" : "–"], ["Highest seen", ana.gpu_peak != null ? ana.gpu_peak + "%" : "–"], ["Think deeper used", `${ana.thinking.on} of ${ana.thinking.on + ana.thinking.off} replies`], ["What's normal", "80–100% while answering"]]);
+  $("recentCard").classList.toggle("few", ana.recent.length <= 5);
+  $("aRecent").innerHTML = ana.recent.length ? `<tr><th>When</th><th>Device</th><th class="adv">Via</th><th>Written</th><th class="adv">Read</th><th>Speed</th><th>First word</th><th class="adv">GPU peak</th><th class="adv">Think</th></tr>` + ana.recent.map(r =>
+    `<tr><td>${ago(r.t)}</td><td>${esc(r.device)}</td><td class="adv">${esc(r.via)}</td><td>${fmt(r.out)}</td><td class="adv">${fmt(r.in)}</td><td>${r.tps ? r.tps + " tok/s" : r.stopped ? "stopped" : "–"}</td><td>${r.ttft != null ? r.ttft.toFixed(2) + "s" : "–"}</td><td class="adv">${r.gpu_peak != null ? r.gpu_peak + "%" : "–"}</td><td class="adv">${r.think ? "yes" : "no"}</td></tr>`).join("")
+    : `<tr><td class="faint">No replies recorded yet. Ask Qwen something in Chat.</td></tr>`;
+}
+$("clearAna").onclick = async () => { if (!confirm("Reset all analytics? Your chats are kept. The old data is backed up on the Mac.")) return; await fetch("/analytics", { method: "DELETE" }); toast("Analytics reset"); loadAnalytics(); };
+
+// ---------------- boot ----------------
+window.addEventListener("resize", () => { if ($("v-analytics").classList.contains("on")) renderAnalytics(); if ($("v-system").classList.contains("on")) drawSystemCharts(); });
+applyAdv(); renderThink();
+chat = blankChat(); renderChat();
+go(location.hash.slice(1) || "chat");
+(async () => { const cur = localStorage.getItem("qd_current"); if (!cur) return;
+  try { const c = await api("/chats/" + cur); if (!busy && !chat.messages.length) { chat = c; chat.ctx_max = chat.ctx_max || S.ctx; renderChat(); renderSideChats(); } } catch { localStorage.removeItem("qd_current"); } })();
+loadModels(); loadChats(); pollLive(); loadSystem();
+setInterval(pollLive, 1500);
+setInterval(() => { if ($("v-system").classList.contains("on")) loadSystem(); }, 15000);
+setInterval(() => { if (!busy) loadChats(); }, 20000);
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  // Run these from VS Code: Terminal → Run Task…  (or Cmd+Shift+P → "Tasks: Run Task")
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Qwen: Status check", "type": "shell", "command": "bash scripts/status.sh", "problemMatcher": [], "presentation": { "reveal": "always", "panel": "dedicated", "clear": true } },
+    { "label": "Qwen: Open dashboard", "type": "shell", "command": "open http://localhost:8765", "problemMatcher": [] },
+    { "label": "Qwen: Restart dashboard", "type": "shell", "command": "launchctl kickstart -k gui/$(id -u)/com.local.qwen-dashboard && sleep 2 && curl -s -o /dev/null -w 'Dashboard: HTTP %{http_code}\\n' localhost:8765/health", "problemMatcher": [] },
+    { "label": "Qwen: Chat in terminal", "type": "shell", "command": "/Applications/Ollama.app/Contents/Resources/ollama run qwen3.5-9b --think=false", "problemMatcher": [], "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" } },
+    { "label": "Qwen: Chat in terminal (thinking)", "type": "shell", "command": "/Applications/Ollama.app/Contents/Resources/ollama run qwen3.5-9b --think=true", "problemMatcher": [], "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" } },
+    { "label": "Qwen: Run Python chat example", "type": "shell", "command": "python3 examples/chat_stream.py", "problemMatcher": [], "presentation": { "reveal": "always", "focus": true, "panel": "dedicated" } },
+    { "label": "Qwen: Run curl examples", "type": "shell", "command": "bash examples/curl_examples.sh", "problemMatcher": [] },
+    { "label": "Qwen: Show loaded models", "type": "shell", "command": "/Applications/Ollama.app/Contents/Resources/ollama ps; echo; /Applications/Ollama.app/Contents/Resources/ollama list", "problemMatcher": [] },
+    { "label": "Qwen: Unload model (free memory)", "type": "shell", "command": "/Applications/Ollama.app/Contents/Resources/ollama stop qwen3.5-9b && echo 'Model unloaded. It reloads automatically on the next message.'", "problemMatcher": [] },
+    { "label": "Qwen: View dashboard log", "type": "shell", "command": "tail -n 50 -f ~/QwenDashboard/server.log", "problemMatcher": [], "isBackground": true },
+    { "label": "Qwen: Edit VS Code AI config (Continue)", "type": "shell", "command": "code ~/.continue/config.yaml", "problemMatcher": [] }
+  ]
+}

@@ -1,0 +1,96 @@
+# Continue (VS Code) — local Qwen 3.5 running on this Mac through Ollama.
+# Everything here runs offline. Guide: ~/Desktop/Qwen/GUIDE.md
+name: Local Qwen (this Mac)
+version: 2.0.0
+schema: v1
+
+models:
+  # Default: fast answers, no "thinking" step. Best for everyday coding.
+  - name: Qwen 3.5 9B · Fast
+    provider: ollama
+    model: qwen3.5-9b
+    apiBase: http://localhost:11434
+    roles: [chat, edit, apply]
+    capabilities: [tool_use]
+    defaultCompletionOptions:
+      contextLength: 16384
+      maxTokens: 4096
+      temperature: 0.3
+      reasoning: false
+      keepAlive: 1800
+
+  # Thinks step by step first. Slower (often 30-60 s) but better for hard bugs/design.
+  - name: Qwen 3.5 9B · Thinking (slower)
+    provider: ollama
+    model: qwen3.5-9b
+    apiBase: http://localhost:11434
+    roles: [chat, edit]
+    capabilities: [tool_use]
+    defaultCompletionOptions:
+      contextLength: 16384
+      maxTokens: 8192
+      temperature: 0.6
+      reasoning: true
+      keepAlive: 1800
+
+  # Inline grey-text suggestions while you type (press Tab to accept).
+  - name: Qwen 3.5 9B · Autocomplete
+    provider: ollama
+    model: qwen3.5-9b
+    apiBase: http://localhost:11434
+    roles: [autocomplete]
+    defaultCompletionOptions:
+      contextLength: 16384
+      maxTokens: 256
+      temperature: 0.2
+      reasoning: false
+      keepAlive: 1800
+    autocompleteOptions:
+      debounceDelay: 400
+      maxPromptTokens: 1500
+      modelTimeout: 8000
+      onlyMyCode: true
+
+context:
+  - provider: code
+  - provider: currentFile
+  - provider: file
+  - provider: open
+  - provider: diff
+  - provider: terminal
+  - provider: problems
+  - provider: folder
+  - provider: codebase
+  - provider: docs
+
+rules:
+  - You are a coding assistant running locally on the user's Mac (Apple M5, 16 GB). Be concise and practical.
+  - When changing code, show only the changed parts unless asked for the full file, and explain the change in one or two sentences.
+  - Prefer simple, readable solutions. Mention edge cases and how to test the change.
+  - Write maths in plain text (e.g. 60 ÷ 0.75 = 80). Never use LaTeX.
+
+prompts:
+  - name: explain
+    description: Explain the selected code in plain English
+    prompt: |
+      Explain what this code does, step by step, in plain English for someone new to the codebase.
+      Then list any bugs, risks or confusing parts you notice.
+  - name: tests
+    description: Write unit tests for the selected code
+    prompt: |
+      Write thorough unit tests for this code using the project's existing test framework
+      (or pytest / Jest if none is obvious). Cover normal cases, edge cases and errors.
+  - name: review
+    description: Review the selected code like a senior engineer
+    prompt: |
+      Review this code. Point out bugs, security issues, performance problems and unclear naming.
+      Rank findings by severity and suggest concrete fixes.
+  - name: docs
+    description: Add clear comments / docstrings
+    prompt: |
+      Add concise docstrings and comments to this code. Do not change behaviour.
+  - name: simplify
+    description: Make the selected code simpler without changing behaviour
+    prompt: |
+      Refactor this code to be simpler and more readable without changing its behaviour.
+      Explain each change briefly.
