@@ -16,7 +16,7 @@ Tested on a **MacBook Air M5 with 16 GB of memory**, running **Qwen 3.5 9B** at 
 | | |
 |---|---|
 | 🧠 **A local AI model** | Qwen 3.5 9B (Apache 2.0 licence) running through [Ollama](https://ollama.com). Nothing you type leaves your computer. |
-| 💬 **A web dashboard** | ChatGPT-style chat, saved chats you can continue, a "chat memory left" meter, analytics and live system health (GPU, CPU, memory, battery, temperature). |
+| 💬 **A web dashboard** | A clear-glass, macOS Tahoe-style design with ChatGPT-style chat, saved chats you can continue, a "chat memory left" meter, analytics and live system health (GPU, CPU, memory, battery, temperature). |
 | 📱 **Phone access** | Use your Mac as the AI server and chat from your phone anywhere, privately, through [Tailscale](https://tailscale.com). Password protected. |
 | 💻 **VS Code integration** | Chat, edit code and autocomplete with the [Continue](https://continue.dev) extension, all using the same local model. |
 | ⚙️ **Runs by itself** | The dashboard starts at login and restarts itself if it crashes. |
@@ -25,10 +25,21 @@ Tested on a **MacBook Air M5 with 16 GB of memory**, running **Qwen 3.5 9B** at 
 No cloud account, API key or subscription is needed. The dashboard uses only Python's standard library: no `pip install`, no Node.
 
 <p align="center">
-  <img src="docs/screenshots/analytics.jpg" alt="Analytics page" width="72%">
-  &nbsp;
-  <img src="docs/screenshots/phone.jpg" alt="Dashboard on a phone" width="24%">
+  <img src="docs/screenshots/analytics.jpg" alt="Analytics page" width="100%">
 </p>
+<p align="center">
+  <img src="docs/screenshots/phone.jpg" alt="Dashboard on a phone, dark mode" width="30%">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/phone-light.jpg" alt="Dashboard on a phone, light mode" width="30%">
+</p>
+
+### Design
+
+The dashboard follows the clear glass look of macOS Tahoe:
+- Panels are see-through over a quiet graphite background (soft silver in light mode). Their edges catch light: a bright rim on top and a faint one below.
+- The sidebar floats as its own pane, and on phones the tab bar floats at the bottom.
+- Light and dark mode follow your device's setting.
+- The glass is made from fills, gradients and edge highlights instead of live blur. Live blur redraws on every stats refresh and can tie up the GPU, which slows Qwen down. Real blur is kept for pop-ups only, so the dashboard uses almost no GPU while idle.
 
 ---
 
